@@ -107,8 +107,12 @@
   .hero h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; margin: 28px auto 14px; max-width: 760px; letter-spacing: -0.02em; }
   .hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 640px; margin: 0 auto 28px; }
   .badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 15px; color: var(--muted); }
-  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+  .store { display: inline-flex; align-items: center; gap: 12px; background: #000; color: #fff; border: 1px solid #8A8A8A; border-radius: 12px; padding: 9px 20px 9px 16px; text-decoration: none; min-height: 52px; text-align: left; }
+  .store:hover { background: #1c1c1c; }
+  .store svg { flex: none; }
+  .store .t { display: flex; flex-direction: column; line-height: 1.15; }
+  .store small { font-size: 12px; color: #D0D0D0; }
+  .store strong { font-size: 18px; font-weight: 600; }
 
   /* szakaszok */
   section { padding: 56px 0; }
@@ -191,7 +195,7 @@
       <a class="hide-m" href="#features">Funkciók</a>
       <a href="#livelox">Livelox</a>
       <a href="faq.html">GYIK</a>
-      <a class="cta" href="#get">Letöltés</a>
+      <a class="cta" href="beta.html">Béta-teszt</a>
     </div>
     <div class="lp" id="lp">
       <button class="lp-btn" id="lp-btn" type="button" aria-expanded="false" aria-controls="lp-list" aria-label="Nyelv: Magyar (HU)">
@@ -238,12 +242,8 @@
       Készíts egy pályát, vagy töltsd le a <a class="lx" href="https://www.livelox.com" target="_blank" rel="noopener"><strong>Livelox</strong></a>-ról. Indítsd el a VirtuO appban, és jelzést kapsz a telefonodon vagy az órádon, amikor elérsz egy ellenőrzőpontot. Működik iPhone-on, Apple Watch-on és Androidon is, bármilyen okosórával<a class="fn" href="#fn1" aria-describedby="fn1">*</a>.
     </p>
     <div class="badges" id="get">
-      <span class="badge"><span class="dot"></span>
-        iPhone és Apple Watch: hamarosan az App Store-ban
-      </span>
-      <span class="badge"><span class="dot"></span>
-        Android: hamarosan Google Play-en
-      </span>
+      <a class="store" href="beta.html#ios"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg><span class="t"><small>iPhone + Apple Watch</small><strong>Jelentkezz tesztelőnek</strong></span></a>
+      <a class="store" href="beta.html#android"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10.5 18.5h3M9.5 6h5"/></svg><span class="t"><small>Android</small><strong>Jelentkezz tesztelőnek</strong></span></a>
     </div>
   </div>
   <div class="scene-band"><div class="wrap scene">

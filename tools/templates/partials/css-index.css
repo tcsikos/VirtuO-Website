@@ -8,8 +8,12 @@
   .hero h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; margin: 28px auto 14px; max-width: 760px; letter-spacing: -0.02em; }
   .hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 640px; margin: 0 auto 28px; }
   .badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 15px; color: var(--muted); }
-  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+  .store { display: inline-flex; align-items: center; gap: 12px; background: #000; color: #fff; border: 1px solid #8A8A8A; border-radius: 12px; padding: 9px 20px 9px 16px; text-decoration: none; min-height: 52px; text-align: left; }
+  .store:hover { background: #1c1c1c; }
+  .store svg { flex: none; }
+  .store .t { display: flex; flex-direction: column; line-height: 1.15; }
+  .store small { font-size: 12px; color: #D0D0D0; }
+  .store strong { font-size: 18px; font-weight: 600; }
 
   /* szakaszok */
   section { padding: 56px 0; }

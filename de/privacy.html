@@ -98,7 +98,7 @@
   .lp-list a:hover { background: var(--soft); }
   .lp-list a[aria-current="true"] { background: var(--soft); font-weight: 700; }
   /* belső oldalak */
-  main.page { padding: 40px 0 56px; }
+  main.page { padding: 40px 20px 56px; }
   .page h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
   .page h2 { font-size: clamp(20px, 2.6vw, 24px); margin: 36px 0 8px; }
   .page .doc { max-width: 760px; }
@@ -111,8 +111,13 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
+  .beta-go { margin: 28px 0 20px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
+  .btn:hover { filter: brightness(1.08); }
+  .page h2[id] { scroll-margin-top: 16px; }
   .contact { background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--orange); padding: 16px 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
   .contact a { font-weight: 700; word-break: break-word; }
+  .perk { background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--green, #17522F); padding: 14px 18px; border-radius: 0 12px 12px 0; margin: 16px 0 24px; }
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
   footer .row { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
   footer a { color: var(--link); }
@@ -184,6 +189,9 @@
 
 <h2>Diese Website</h2>
 <p>virtuo.run verwendet keine Cookies, keine Analyse-, Werbe- oder Tracking-Codes und lädt keine externen Schriften oder Skripte. Wenn du im Sprachmenü eine Sprache wählst, merkt sich dein Browser das lokal (localStorage); diese Angabe erreicht uns nie. Die Seite wird über GitHub Pages bereitgestellt; wie jeder Webserver führt GitHub aus Sicherheits- und Betriebsgründen technische Protokolle (zum Beispiel IP-Adressen). Siehe dazu die <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub-Datenschutzerklärung</a>.</p>
+
+<h2>Beta-Anmeldung</h2>
+<p>Das optionale Anmeldeformular für die Beta auf der Beta-Seite ist ein Google Formular. Google Forms speichert, was du dort eingibst (Handytyp, Uhr, Name, E-Mail-Adresse). Wir nutzen das nur für die Beta: um dir den Download-Link zu schicken, Feedback zu erbitten und dir deinen kostenlosen Pro-Code zu senden. Wir speichern diese Daten bis zum Versand des Codes, spätestens bis zum 31. Dezember 2027, und löschen sie danach.</p>
 
 <h2>Speicherdauer und Löschung</h2>
 <p>Da die Daten auf deinem Gerät liegen, hast du die Kontrolle: Wenn du die App löschst, werden alle lokalen Daten entfernt. Die Livelox-Anmeldung kannst du durch Abmelden beenden.</p>

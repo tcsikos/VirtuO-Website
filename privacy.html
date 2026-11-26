@@ -121,7 +121,7 @@
   .lp-list a:hover { background: var(--soft); }
   .lp-list a[aria-current="true"] { background: var(--soft); font-weight: 700; }
   /* belső oldalak */
-  main.page { padding: 40px 0 56px; }
+  main.page { padding: 40px 20px 56px; }
   .page h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
   .page h2 { font-size: clamp(20px, 2.6vw, 24px); margin: 36px 0 8px; }
   .page .doc { max-width: 760px; }
@@ -134,8 +134,13 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
+  .beta-go { margin: 28px 0 20px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
+  .btn:hover { filter: brightness(1.08); }
+  .page h2[id] { scroll-margin-top: 16px; }
   .contact { background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--orange); padding: 16px 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
   .contact a { font-weight: 700; word-break: break-word; }
+  .perk { background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--green, #17522F); padding: 14px 18px; border-radius: 0 12px 12px 0; margin: 16px 0 24px; }
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
   footer .row { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
   footer a { color: var(--link); }
@@ -207,6 +212,9 @@
 
 <h2>This website</h2>
 <p>virtuo.run uses no cookies, analytics, ads or tracking code, and loads no external fonts or scripts. If you pick a language in the language menu, your browser remembers it locally (localStorage); this never reaches us. The site is hosted on GitHub Pages; like any web server, GitHub keeps technical logs (for example IP addresses) for security and operation. See the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>.</p>
+
+<h2>Beta sign-up</h2>
+<p>The optional beta sign-up form on the beta page is a Google Form. Google Forms stores what you type there (phone type, watch, name, e-mail address). We use it only for the beta: to send you the download link, to ask for feedback and to send you your free Pro code. We keep this data until we have sent you the code, at the latest until 31 December 2027, and then delete it.</p>
 
 <h2>Retention and deletion</h2>
 <p>Because the data is on your device, you control it: deleting the app removes all local data. You can end the Livelox sign-in by signing out.</p>

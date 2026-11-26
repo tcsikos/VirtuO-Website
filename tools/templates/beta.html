@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{$lang}}" class="no-js">
+<head>
+{{>head.html}}
+<style>
+{{>css-base.css}}
+{{>css-picker.css}}
+{{>css-doc.css}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="{{$root}}assets/icon.png" alt="">VirtuO</a>
+    <div class="links">
+      <a class="hide-m" href="index.html#how">{{index.how-it-works}}</a>
+      <a class="hide-m" href="index.html#features">{{index.features}}</a>
+      <a href="index.html#livelox">Livelox</a>
+      <a href="faq.html">{{common.faq}}</a>
+      <a class="cta" href="beta.html">{{index.get-the-app}}</a>
+    </div>
+    {{>picker.html}}
+  </div>
+</header>
+
+<main class="page wrap">
+<div class="doc">
+<h1>{{beta.title}}</h1>
+<p class="sub">{{beta.sub}}</p>
+<p class="perk">{{beta.perk}}</p>
+
+<h2 id="ios">{{beta.h-ios}}</h2>
+<p>{{beta.p-ios}}</p>
+
+<h2 id="android">{{beta.h-android}}</h2>
+<p>{{beta.p-android}}</p>
+
+<p class="beta-go"><a class="btn" href="{{beta.form-url}}" target="_blank" rel="noopener">{{beta.button}}</a></p>
+
+<p class="meta">{{beta.note-form}}</p>
+<p>{{beta.note-map}}</p>
+<div class="contact">{{beta.contact}}</div>
+</div>
+</main>
+
+{{>footer-doc.html}}
+
+{{>picker.js}}
+</body>
+</html>
