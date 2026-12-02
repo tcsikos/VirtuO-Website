@@ -85,7 +85,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </table>
 </section>
 <div class="help noprint">
-<p class="note">A rajt koordinátáját az OpenStreetMap adatszolgáltatása (Overpass) kapja meg, hogy lekérje a környék utcáit; a település nevéhez az OpenStreetMap Nominatim szolgáltatása is megkapja. Mást nem küldünk el.</p>
+<p class="note">A környék utcáit az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék, nem a pontos rajt kell. A település nevéhez az OpenStreetMap Nominatim szolgáltatása megkapja a rajt koordinátáját. Mást nem küldünk el.</p>
 <p class="note"><strong>Futáshoz nyomtasd ki a térképet, és vidd magaddal – futás közben a telefonos térkép nem praktikus.</strong></p>
 <p class="note"><strong>Telefonon:</strong> Megnyitás a VirtuO-ban → a menüben válaszd a VirtuO-t. Vagy: Letöltés, utána VirtuO → Pályák → + → Fájl import.</p>
 </div>
@@ -156,43 +156,94 @@ function walk(seq,m){
   return{p:seq[seq.length-1],d:total};
 }
 
-/* ---------- Overpass ---------- */
+/* ---------- Utcaadat: OpenFreeMap vektoros térképcsempék (OpenStreetMap-adat) ---------- */
+// A nyilvános Overpass-szerverek gyakran túlterheltek, ezért az utcákat a z14-es vektorcsempék
+// "transportation_name" rétegéből vesszük (névvel ellátott utcavonalak). Gyors CDN, nincs kulcs.
 var cache=null; // {lat,lon,radius,nodes,ways}
+var Z=14,EXT=4096,NT=Math.pow(2,14),libs=null,tileTpl=null;
 function bbox(lat,lon,rad){
   var dl=rad/6371000*180/Math.PI, dn=dl/Math.cos(lat*Math.PI/180);
   return[lat-dl,lon-dn,lat+dl,lon+dn];
 }
 function userErr(m){var e=new Error(m);e.user=true;return e}
+function tileX(lon){return (lon+180)/360*NT}
+function tileY(lat){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*NT}
+function gLon(gx){return gx/EXT/NT*360-180}
+function gLat(gy){var n=Math.PI-2*Math.PI*gy/EXT/NT;return 180/Math.PI*Math.atan(Math.sinh(n))}
+async function fetchT(url,ms,kind){
+  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},ms);
+  try{var r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error('http '+r.status);return kind==='json'?await r.json():await r.arrayBuffer()}
+  finally{clearTimeout(to)}
+}
+var KEEP={primary:1,secondary:1,tertiary:1,minor:1,service:1,trunk:1};
 async function loadData(lat,lon,len){
   var rad=Math.max(600,len/2+200);
   if(cache&&Math.abs(cache.lat-lat)<1e-7&&Math.abs(cache.lon-lon)<1e-7&&cache.radius>=rad)return cache;
   var b=bbox(lat,lon,rad);
-  var q='[out:json][timeout:60];way["highway"~"^(residential|tertiary|secondary|primary|unclassified|living_street|service|pedestrian)$"]('+b.join(',')+');out body;>;out skel qt;';
-  // Several public Overpass servers, tried in order: the main one is sometimes at capacity.
-  var servers=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-  var j=null,offline=false;
-  for(var si=0;si<servers.length&&!j;si++){
-    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},25000),r;
-    try{
-      r=await fetch(servers[si],{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctl.signal});
-      if(!r.ok)continue;
-      var jj=await r.json();
-      if(jj.remark&&/error|timed out|too busy/i.test(jj.remark))continue;
-      j=jj;
-    }catch(e){
-      if(e.name!=='AbortError'&&!navigator.onLine)offline=true;
-    }finally{clearTimeout(to)}
-    if(offline)break;
+  var x0=Math.floor(tileX(b[1])),x1=Math.floor(tileX(b[3])),y0=Math.floor(tileY(b[2])),y1=Math.floor(tileY(b[0]));
+  var bufs;
+  try{
+    if(!libs){
+      var m1=await import('https://cdn.jsdelivr.net/npm/@mapbox/vector-tile@2.0.3/+esm');
+      var m2=await import('https://cdn.jsdelivr.net/npm/pbf@4.0.1/+esm');
+      libs={VectorTile:m1.VectorTile,Pbf:m2.default};
+    }
+    if(!tileTpl)tileTpl=(await fetchT('https://tiles.openfreemap.org/planet',15000,'json')).tiles[0];
+    var jobs=[];
+    for(var tx=x0;tx<=x1;tx++)for(var ty=y0;ty<=y1;ty++)(function(tx,ty){
+      jobs.push(fetchT(tileTpl.replace('{z}',Z).replace('{x}',tx).replace('{y}',ty),20000).then(function(buf){return{tx:tx,ty:ty,buf:buf}}));
+    })(tx,ty);
+    bufs=await Promise.all(jobs);
+  }catch(e){
+    if(!navigator.onLine)throw userErr('Nincs internetkapcsolat. Ellenőrizd a kapcsolatot, és próbáld újra.');
+    throw userErr('A térképadat most nem tölthető le. Próbáld újra pár perc múlva.');
   }
-  if(offline)throw userErr('Nincs internetkapcsolat. Ellenőrizd a kapcsolatot, és próbáld újra.');
-  if(!j)throw userErr('Az OpenStreetMap utcaadat-szerverei most túlterheltek. Próbáld újra pár perc múlva.');
   var nodes=new Map(),ways=[];
-  j.elements.forEach(function(e){
-    if(e.type==='node')nodes.set(e.id,[e.lat,e.lon]);
-    else if(e.type==='way')ways.push(e);
+  bufs.forEach(function(t){
+    var layer=new libs.VectorTile(new libs.Pbf(t.buf)).layers.transportation_name;
+    if(!layer)return;
+    for(var i=0;i<layer.length;i++){
+      var f=layer.feature(i),pr=f.properties;
+      if(!pr.name)continue;
+      if(!KEEP[pr.class]&&!(pr.class==='path'&&pr.subclass==='pedestrian'))continue;
+      var sc=EXT/layer.extent;
+      f.loadGeometry().forEach(function(line){
+        var ids=[];
+        line.forEach(function(pt){
+          var gx=t.tx*EXT+Math.round(pt.x*sc),gy=t.ty*EXT+Math.round(pt.y*sc),id=gx*1e8+gy;
+          if(!nodes.has(id))nodes.set(id,[gLat(gy),gLon(gx)]);
+          if(ids[ids.length-1]!==id)ids.push(id);
+        });
+        if(ids.length>=2)ways.push({tags:{name:pr.name,highway:pr.class},nodes:ids});
+      });
+    }
   });
+  snapEnds(nodes,ways);
   cache={lat:lat,lon:lon,radius:rad,nodes:nodes,ways:ways,place:cache&&cache.lat===lat&&cache.lon===lon?cache.place:undefined};
   return cache;
+}
+// T-elágazás: ha egy utca vége (2,5 m-en belül) egy másik nevű utca szakaszára esik, de nincs ott közös pont,
+// a végpontot beszúrjuk a másik utcába, így közös csomópont (utcasarok) lesz.
+function snapEnds(nodes,ways){
+  var lat0=0,c=0;nodes.forEach(function(p){lat0+=p[0];c++});lat0=c?lat0/c:0;
+  var kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;
+  function xy(id){var p=nodes.get(id);return[p[1]*kx,p[0]*ky]}
+  var ends=[];
+  ways.forEach(function(w){if(w.tags.highway!=='service'){ends.push([w.nodes[0],w.tags.name]);ends.push([w.nodes[w.nodes.length-1],w.tags.name])}});
+  ends.forEach(function(e){
+    var P=xy(e[0]);
+    ways.forEach(function(w){
+      if(w.tags.name===e[1]||w.tags.highway==='service'||w.nodes.indexOf(e[0])>=0)return;
+      for(var k=0;k<w.nodes.length-1;k++){
+        var A=xy(w.nodes[k]),B=xy(w.nodes[k+1]),dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy;
+        if(!L2)continue;
+        var t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L2;
+        if(t<=0||t>=1)continue;
+        var qx=A[0]+t*dx-P[0],qy=A[1]+t*dy-P[1];
+        if(qx*qx+qy*qy<=6.25){w.nodes.splice(k+1,0,e[0]);return}
+      }
+    });
+  });
 }
 async function getPlace(lat,lon){
   try{
