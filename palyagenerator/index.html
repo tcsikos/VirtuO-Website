@@ -75,9 +75,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <div class="row actions noprint">
 <button type="button" class="primary" id="share">Megnyitás a VirtuO-ban</button>
 <button type="button" id="dl">Letöltés (.xml)</button>
+<button type="button" id="pdf">Térkép letöltése (.pdf)</button>
 <button type="button" id="again">Új változat</button>
 <button type="button" class="sec" id="print">Nyomtatás</button>
 </div>
+<p class="note noprint" id="linkhint" style="display:none">Ha a „Megnyitás a VirtuO-ban” nem nyitja meg az appot, frissítsd a VirtuO-t, vagy használd a Letöltés (.xml) gombot.</p>
 <p id="summary"><strong></strong></p>
 <table>
 <thead><tr><th class="n">#</th><th>Utcasarok</th><th class="n">Előzőtől (m)</th><th class="n">Összesen (m)</th></tr></thead>
@@ -86,8 +88,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </section>
 <div class="help noprint">
 <p class="note">A környék utcáit az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék, nem a pontos rajt kell. A település nevéhez az OpenStreetMap Nominatim szolgáltatása megkapja a rajt koordinátáját. Mást nem küldünk el.</p>
-<p class="note"><strong>Futáshoz nyomtasd ki a térképet, és vidd magaddal – futás közben a telefonos térkép nem praktikus.</strong></p>
-<p class="note"><strong>Telefonon:</strong> Megnyitás a VirtuO-ban → a menüben válaszd a VirtuO-t. Vagy: Letöltés, utána VirtuO → Pályák → + → Fájl import.</p>
+<p class="note"><strong>Futáshoz nyomtasd ki a térképet (Nyomtatás, vagy Térkép letöltése PDF-ben), és vidd magaddal – futás közben a telefonos térkép nem praktikus.</strong></p>
+<p class="note"><strong>Telefonon:</strong> Megnyitás a VirtuO-ban → a VirtuO megnyílik, és felajánlja a pálya importálását (VirtuO 1.0 (9)-től). Vagy: Letöltés (.xml), utána VirtuO → Pályák → + → Fájl import.</p>
 </div>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -346,7 +348,13 @@ $('coord').addEventListener('change',function(){
 });
 $('geo').addEventListener('click',function(){
   if(!navigator.geolocation){status('A böngésződ nem tud helyet meghatározni.',true);return}
-  navigator.geolocation.getCurrentPosition(function(p){var c=[p.coords.latitude,p.coords.longitude];setStart(c);map.setView(c,16)},function(){status('A helyzeted nem érhető el. Kattints a térképre, vagy írd be a koordinátát.',true)});
+  status('Helyzet keresése…');
+  navigator.geolocation.getCurrentPosition(function(p){status('');var c=[p.coords.latitude,p.coords.longitude];setStart(c);map.setView(c,16)},function(e){
+    var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    if(e&&e.code===1)status(ios?'A böngésző nem kapott engedélyt a helyzetedhez. iPhone-on: Beállítások → Adatvédelem és biztonság → Helymeghatározás → legyen bekapcsolva, és a böngésződnél (Safari-webhelyek vagy Chrome) „App használata közben”. Utána töltsd újra az oldalt.':'A böngésző nem kapott engedélyt a helyzetedhez. Engedélyezd a helymeghatározást ennek az oldalnak (a címsor melletti ikonnál vagy a telefon beállításaiban), majd próbáld újra.',true);
+    else if(e&&e.code===3)status('Nem sikerült időben meghatározni a helyzetedet. Menj szabad ég alá, és próbáld újra – vagy kattints a térképre.',true);
+    else status('A helyzeted most nem érhető el. Kattints a térképre, vagy írd be a koordinátát.',true);
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
 });
 function status(t,err){var s=$('status');s.textContent=t;s.className=err?'err':''}
 
@@ -458,13 +466,103 @@ $('dl').addEventListener('click',function(){
   a.href=URL.createObjectURL(blob);a.download=(slug(current.name)||'palya')+'.xml';
   document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 });
-function mkFile(){return new File([makeXML(current)],(slug(current.name)||'palya')+'.xml',{type:'application/xml'})}
-try{var tf=new File(['<a/>'],'t.xml',{type:'application/xml'});if(navigator.canShare&&navigator.canShare({files:[tf]}))$('share').style.display='inline-block'}catch(e){}
+/* Pálya-link (VirtuO-HQ/Design/course-link.md v1): virtuo://course?d=<base64url(JSON {v:1,n,c:[kind,code,latE6,lonE6,...]})> */
+function e6(x){var v=x*1000000;return Math.sign(v)*Math.floor(Math.abs(v)+0.5)}
+function courseLink(c){
+  var arr=[0,'STA1',e6(c.S[0]),e6(c.S[1])];
+  c.ctrls.forEach(function(k,i){arr.push(1,String(31+i),e6(k.p[0]),e6(k.p[1]))});
+  arr.push(2,'FIN1',e6(c.F[0]),e6(c.F[1]));
+  var bytes=new TextEncoder().encode(JSON.stringify({v:1,n:c.name,c:arr})),bin='';
+  bytes.forEach(function(b){bin+=String.fromCharCode(b)});
+  return 'virtuo://course?d='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){$('share').style.display='inline-block';$('linkhint').style.display='block'}
 $('share').addEventListener('click',function(){
   if(!current)return;
-  var f=mkFile();
-  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){status('A megosztás itt nem működik, használd a Letöltés gombot.',true);return}
-  navigator.share({files:[f],title:current.name}).catch(function(e){if(e&&e.name!=='AbortError')status('A megosztás nem sikerült, használd a Letöltés gombot.',true)});
+  location.href=courseLink(current);
+});
+/* ---------- PDF: A4 lap térképpel és pontlistával (vászonra rajzolva, ékezetek miatt képként) ---------- */
+var jspdfP=null;
+function loadJsPDF(){
+  if(window.jspdf)return Promise.resolve();
+  if(!jspdfP)jspdfP=new Promise(function(ok,bad){var sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    sc.integrity='sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk';sc.crossOrigin='anonymous';
+    sc.onload=ok;sc.onerror=function(){jspdfP=null;bad(new Error('jspdf'))};document.head.appendChild(sc)});
+  return jspdfP;
+}
+function wx(lon){return (lon+180)/360}
+function wy(lat){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2}
+function loadImg(src){return new Promise(function(ok){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
+async function makePdfCanvas(c){
+  var W=1240,H=1754,M=70,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var g=cv.getContext('2d'),FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  var total=c.legs.reduce(function(a,b){return a+b},0);
+  g.fillStyle='#17522F';g.font='700 40px '+FONT;g.fillText(c.name,M,M+34);
+  g.fillStyle='#333';g.font='400 26px '+FONT;
+  // térkép-ablak
+  var mx=M,my=M+70,mw=W-2*M,mh=1090;
+  var pts=[c.S].concat(c.ctrls.map(function(k){return k.p}),[c.F]);
+  var xs=pts.map(function(p){return wx(p[1])}),ys=pts.map(function(p){return wy(p[0])});
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+  var cx=(x0+x1)/2,cy=(y0+y1)/2,span=Math.max((x1-x0)/mw,(y1-y0)/mh)*1.25; // világ-egység / képpont
+  var z=Math.min(18,Math.floor(Math.log2(1/(span*256)))),n=Math.pow(2,z),s=1/(span*256*n); // s: csempe-nagyítás (1..2)
+  var px=function(p){return[mx+mw/2+(wx(p[1])-cx)*n*256*s,my+mh/2+(wy(p[0])-cy)*n*256*s]};
+  g.save();g.beginPath();g.rect(mx,my,mw,mh);g.clip();
+  var tx0=Math.floor((cx-mw/2/(256*s*n))*n),tx1=Math.floor((cx+mw/2/(256*s*n))*n),ty0=Math.floor((cy-mh/2/(256*s*n))*n),ty1=Math.floor((cy+mh/2/(256*s*n))*n);
+  var jobs=[];
+  for(var tx=tx0;tx<=tx1;tx++)for(var ty=ty0;ty<=ty1;ty++)(function(tx,ty){
+    jobs.push(loadImg('https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png').then(function(im){return{tx:tx,ty:ty,im:im}}));
+  })(tx,ty);
+  var tiles=await Promise.all(jobs),missing=tiles.some(function(t){return!t.im});
+  if(missing&&cache){ // tartalék: a letöltött utcavonalak szürkén
+    g.strokeStyle='#bbb';g.lineCap='round';
+    cache.ways.forEach(function(w){g.lineWidth=w.tags.highway==='service'?2:5;g.beginPath();w.nodes.forEach(function(id,i){var q=px(cache.nodes.get(id));if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1])});g.stroke()});
+  }else tiles.forEach(function(t){
+    var X=mx+mw/2+(t.tx/n-cx)*n*256*s,Y=my+mh/2+(t.ty/n-cy)*n*256*s;g.drawImage(t.im,X,Y,256*s+0.5,256*s+0.5)});
+  // pálya
+  var Rc=20,P='#B8298F';g.strokeStyle=P;g.fillStyle=P;g.lineWidth=3.5;
+  var q=pts.map(px);
+  for(var i=0;i<q.length-1;i++){var a=q[i],b=q[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<2*Rc+4)continue;
+    var ra=i===0?Rc+6:Rc,rb=i===q.length-2?Rc+8:Rc;g.beginPath();g.moveTo(a[0]+dx/L*ra,a[1]+dy/L*ra);g.lineTo(b[0]-dx/L*rb,b[1]-dy/L*rb);g.stroke()}
+  var an=Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]);g.beginPath();
+  for(var k=0;k<3;k++){var t=an+k*2*Math.PI/3,xx=q[0][0]+26*Math.cos(t),yy=q[0][1]+26*Math.sin(t);if(k)g.lineTo(xx,yy);else g.moveTo(xx,yy)}g.closePath();g.stroke();
+  g.font='700 34px '+FONT;g.lineJoin='round';
+  for(i=1;i<q.length-1;i++){g.beginPath();g.arc(q[i][0],q[i][1],Rc,0,2*Math.PI);g.stroke();
+    g.strokeStyle='#fff';g.lineWidth=6;g.strokeText(String(i),q[i][0]+Rc+3,q[i][1]-Rc+6);g.fillText(String(i),q[i][0]+Rc+3,q[i][1]-Rc+6);g.strokeStyle=P;g.lineWidth=3.5}
+  var f=q[q.length-1];g.beginPath();g.arc(f[0],f[1],Rc-6,0,2*Math.PI);g.stroke();g.beginPath();g.arc(f[0],f[1],Rc+4,0,2*Math.PI);g.stroke();
+  g.restore();g.strokeStyle='#999';g.lineWidth=1.5;g.strokeRect(mx,my,mw,mh);
+  // méretarány és lépték (150 dpi: 1 képpont = 0,1693 mm)
+  var mpp=156543.03392*Math.cos(c.S[0]*Math.PI/180)/n/s,den=Math.round(mpp/0.00016933/100)*100;
+  var bar=mpp>2?500:200,bl=bar/mpp;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(mx+10,my+mh-52,bl+120,42);
+  g.fillStyle='#000';g.fillRect(mx+20,my+mh-26,bl,6);g.font='400 22px '+FONT;g.fillText(bar+' m',mx+30+bl,my+mh-17);
+  g.fillStyle='#333';g.font='400 26px '+FONT;
+  g.fillText(c.ctrls.length+' pont · '+total.toLocaleString('hu-HU')+' m légvonalban · kb. 1:'+den.toLocaleString('hu-HU'),M,M+70-14);
+  // pontlista két oszlopban
+  var rows=[['Rajt',c.streetName||'',''],].concat(c.ctrls.map(function(k,i){return[String(i+1),k.name,c.legs[i]+' m']}),[['Cél',c.streetName||'',c.legs[c.legs.length-1]+' m']]);
+  var half=Math.ceil(rows.length/2),colW=(W-2*M)/2,ty=my+mh+44,lh=Math.min(36,(H-70-ty)/half);
+  g.font='400 '+Math.round(lh*0.66)+'px '+FONT;
+  rows.forEach(function(r,i){var col=i<half?0:1,y=ty+(i%half)*lh,x=M+col*colW;
+    g.fillStyle=P;g.font='700 '+Math.round(lh*0.66)+'px '+FONT;g.fillText(r[0],x,y);
+    g.fillStyle='#222';g.font='400 '+Math.round(lh*0.66)+'px '+FONT;
+    var name=r[1];while(g.measureText(name).width>colW-150&&name.length>4)name=name.slice(0,-2);if(name!==r[1])name=name.replace(/.$/,'…');
+    g.fillText(name,x+70,y);g.textAlign='right';g.fillText(r[2],x+colW-20,y);g.textAlign='left'});
+  g.fillStyle='#666';g.font='400 20px '+FONT;
+  g.fillText('Térkép: © OpenStreetMap közreműködők · VirtuO tesztpálya – virtuo.run',M,H-30);
+  return cv;
+}
+$('pdf').addEventListener('click',async function(){
+  if(!current)return;var btn=this;btn.disabled=true;status('PDF készítése…');
+  try{
+    await loadJsPDF();
+    var cv=await makePdfCanvas(current);
+    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    doc.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297);
+    doc.save((slug(current.name)||'palya')+'.pdf');
+    status('');
+  }catch(e){status('A PDF most nem készült el. Próbáld újra, vagy használd a Nyomtatás gombot.',true)}
+  finally{btn.disabled=false}
 });
 $('print').addEventListener('click',function(){window.print()});
 window.addEventListener('beforeprint',function(){map.invalidateSize();if(current)map.fitBounds(L.latLngBounds([current.S].concat(current.ctrls.map(function(c){return c.p}),[current.F])),{padding:[30,30],animate:false})});
