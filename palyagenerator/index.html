@@ -431,6 +431,15 @@ function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[őŐ
 
 /* ---------- Vezérlés ---------- */
 var seed=Math.floor(Math.random()*1e6),busy=false,ctxCache=null;
+// Pálya neve: „<település> teszt pálya <sorszám>”. A sorszám településenként nő ebben a böngészőben.
+var nameCounts={};
+function courseName(place){
+  var p=place||'VirtuO',k='vo-pg-count:'+p,n=0;
+  try{n=parseInt(localStorage.getItem(k),10)||0}catch(e){}
+  n=Math.max(n,nameCounts[p]||0)+1;nameCounts[p]=n;
+  try{localStorage.setItem(k,String(n))}catch(e){}
+  return p+' teszt pálya '+n;
+}
 async function generate(newSeed){
   if(busy)return;
   if(!start){status('Előbb válaszd ki a rajtot a térképen.',true);return}
@@ -443,13 +452,12 @@ async function generate(newSeed){
     var data=await loadData(start[0],start[1],len*1000);
     var ctx=prepare(data,start);
     status('Pálya keresése…');
-    if(newSeed)seed++;
-    await new Promise(function(r){setTimeout(r,20)});
+    if(newSeed)seed++;    await new Promise(function(r){setTimeout(r,20)});
     var ctrls=await build(ctx,len,n,seed);
     if(data.place===undefined)data.place=await getPlace(start[0],start[1]);
     var seq=[ctx.S].concat(ctrls.map(function(c){return c.p}),[ctx.F]),legs=[];
     for(var i=0;i<seq.length-1;i++)legs.push(Math.round(dist(seq[i],seq[i+1])));
-    current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:ctx.streetName,name:(data.place||'Tesztpálya')+' – utcasarkok'};
+    current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:ctx.streetName,name:courseName(data.place)};
     fillResult();drawCourse();
     var bnds=L.latLngBounds(seq);map.fitBounds(bnds,{padding:[30,30]});
     status('');
