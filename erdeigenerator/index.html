@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>VirtuO erdei pálya-generátor (próba)</title>
+<link rel="icon" href="/assets/icon.png">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--green:#17522F;--orange:#FF5A00;--purple:#B8298F;--ink:#14211A;--muted:#5B6B62;--link:#17522F;--bg:#fff;--soft:#F3F7F4;--line:#DDE7E0}
+@media (prefers-color-scheme:dark){:root{--ink:#EAF2EC;--muted:#A9B8AE;--link:#6FD28F;--bg:#0F1712;--soft:#16211A;--line:#26352B}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+header{background:var(--green);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:1.25rem}
+main{max-width:980px;margin:0 auto;padding:16px}
+p.note{color:var(--muted);font-size:.92rem;margin:.4rem 0}
+#map{height:55vh;max-height:520px;min-height:280px;touch-action:pan-y;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:10px 0}
+label{display:flex;flex-direction:column;font-size:.9rem;font-weight:600;gap:4px}
+input{font:inherit;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
+input#coord{width:min(100%,300px)}
+input[type=number]{width:110px}
+button{min-height:44px;font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--link);background:var(--bg);color:var(--link);cursor:pointer}
+button.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+#status{min-height:1.5em;margin:8px 0;font-weight:600}
+#status.err{color:#B3261E}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+.ctl-label{color:var(--purple);font-weight:700;font-size:15px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.help{background:var(--soft);border-radius:8px;padding:10px 14px;margin-top:18px}
+#result{display:none}
+#share{display:none}
+.row.actions button{flex:1 1 140px}
+@media(max-width:600px){button.sec{border-color:transparent;text-decoration:underline;flex:0 1 auto!important}label{flex:1 1 140px}input[type=number]{width:100%}input#coord{width:100%}}
+#printname{display:none}
+@media print{
+  header,.noprint,#status,.help,#coordrow{display:none!important}
+  main{padding:0;max-width:none}
+  #printname{display:block;font-size:1.3rem;margin:0 0 6px}
+  #map{height:17cm;min-height:0;border:0;margin:6px 0}
+  body{background:#fff;color:#000}
+  th,td{padding:2px 6px}
+  table{font-size:10pt}
+}
+</style>
+</head>
+<body>
+<header class="noprint"><h1>VirtuO erdei pálya-generátor (próba)</h1></header>
+<main>
+<div class="noprint">
+<p class="note">Kattints a térképre a rajt helyéhez (vagy írd be a koordinátát). Az oldal erdei ösvények és földutak elágazásaira tett tájfutó pályát készít (a rajt is legyen ösvényen vagy úton), amit .xml fájlként letöltve a VirtuO appba importálhatsz.</p>
+</div>
+<div id="map" role="application" aria-label="Térkép a rajt kiválasztásához"></div>
+<div class="noprint" id="coordrow">
+<div class="row">
+<label>Rajt koordinátája
+<input id="coord" type="text" inputmode="text" autocomplete="off" placeholder="47.641034, 19.966780"></label>
+<button type="button" id="geo">Helyzetem</button>
+</div>
+<div class="row">
+<label>Pályahossz (km, légvonalban)
+<input id="len" type="number" min="0.5" max="10" step="0.1" value="2"></label>
+<label>Pontok száma
+<input id="cnt" type="number" min="3" max="25" step="1" value="10"></label>
+<button type="button" class="primary" id="make">Pálya készítése</button>
+</div>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="result">
+<h2 id="printname"></h2>
+<div class="row actions noprint">
+<button type="button" id="pdf">Térkép letöltése (.pdf)</button>
+<button type="button" class="primary" id="share">Megnyitás a VirtuO-ban</button>
+<button type="button" id="dl">Letöltés (.xml)</button>
+<button type="button" id="again">Új változat</button>
+</div>
+<p class="note noprint" id="linkhint" style="display:none">Ha a „Megnyitás a VirtuO-ban” nem nyitja meg az appot, frissítsd a VirtuO-t, vagy használd a Letöltés (.xml) gombot.</p>
+<p id="summary"><strong></strong></p>
+<table>
+<thead><tr><th class="n">#</th><th>Elágazás</th><th class="n">Előzőtől (m)</th><th class="n">Összesen (m)</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</section>
+<div class="help noprint">
+<p class="note">A környék ösvényeit és útjait az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék, nem a pontos rajt kell. A település nevéhez az OpenStreetMap Nominatim szolgáltatása megkapja a rajt koordinátáját. Mást nem küldünk el.</p>
+<p class="note"><strong>Futáshoz nyomtasd ki a térképet (Térkép letöltése PDF-ben, majd nyomtatás), és vidd magaddal – futás közben a telefonos térkép nem praktikus.</strong></p>
+<p class="note"><strong>Telefonon:</strong> Megnyitás a VirtuO-ban → a VirtuO megnyílik, és felajánlja a pálya importálását (VirtuO 1.0 (9)-től). Vagy: Letöltés (.xml), utána VirtuO → Pályák → + → Fájl import.</p>
+</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function(){
+'use strict';
+var PURPLE='#B8298F', R_PX=13;
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- Web Worker (a keresés külön szálon fut) ---------- */
+function workerMain(){
+  function dist(a,b){var R=6371000,r=Math.PI/180,la1=a[0]*r,lo1=a[1]*r,la2=b[0]*r,lo2=b[1]*r;
+    var x=(lo2-lo1)*Math.cos((la1+la2)/2),y=la2-la1;return R*Math.hypot(x,y);}
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+  onmessage=function(e){
+    var m=e.data,S=m.S,F=m.F,C=m.C,n=m.n,L0=m.L,rand=rng(m.seed);
+    var pts=[S,F].concat(C),N=pts.length,D=new Float64Array(N*N),i,j;
+    for(i=0;i<N;i++)for(j=0;j<N;j++)D[i*N+j]=dist(pts[i],pts[j]);
+    var k=C.length,idx=[];for(i=0;i<k;i++)idx.push(i+2);
+    // forgalmas utak / vasút szakaszai (méterben, a rajthoz képest) rácsba rendezve
+    var B=m.B||[],XY=m.XY,G=150,grid=new Map(),nb=B.length/4,stamp=new Int32Array(nb),st=0,XC=new Int16Array(N*N).fill(-1);
+    function cells(x0,y0,x1,y1,f){var a=Math.floor(Math.min(x0,x1)/G),b=Math.floor(Math.max(x0,x1)/G),c=Math.floor(Math.min(y0,y1)/G),d=Math.floor(Math.max(y0,y1)/G);
+      for(var gx=a;gx<=b;gx++)for(var gy=c;gy<=d;gy++)f(gx+':'+gy)}
+    for(var s=0;s<nb;s++)(function(s){cells(B[4*s],B[4*s+1],B[4*s+2],B[4*s+3],function(key){var a=grid.get(key);if(!a){a=[];grid.set(key,a)}a.push(s)})})(s);
+    function o(ax,ay,bx,by,cx,cy){return(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)}
+    function X(i,j){
+      if(!nb)return 0;var key=i<j?i*N+j:j*N+i;if(XC[key]>=0)return XC[key];
+      var ax=XY[2*i],ay=XY[2*i+1],bx=XY[2*j],by=XY[2*j+1],c=0;st++;
+      cells(ax,ay,bx,by,function(gk){var a=grid.get(gk);if(!a)return;
+        for(var q=0;q<a.length;q++){var s=a[q];if(stamp[s]===st)continue;stamp[s]=st;
+          var cx=B[4*s],cy=B[4*s+1],dx=B[4*s+2],dy=B[4*s+3];
+          if((o(cx,cy,dx,dy,ax,ay)>0)!==(o(cx,cy,dx,dy,bx,by)>0)&&(o(ax,ay,bx,by,cx,cy)>0)!==(o(ax,ay,bx,by,dx,dy)>0))c++;}});
+      XC[key]=c;return c;
+    }
+    var best=null,t0=Date.now(),it=0;
+    while(it<5000&&Date.now()-t0<2000){
+      it++;
+      for(i=0;i<n;i++){j=i+Math.floor(rand()*(k-i));var tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
+      var t=[0];for(i=0;i<n;i++)t.push(idx[i]);t.push(1);
+      var imp=true;
+      while(imp){imp=false;
+        for(i=1;i<n;i++)for(j=i+1;j<=n;j++){
+          var d=D[t[i-1]*N+t[j]]+D[t[i]*N+t[j+1]]-D[t[i-1]*N+t[i]]-D[t[j]*N+t[j+1]];
+          if(d<-1e-6){for(var a=i,b=j;a<b;a++,b--){var x=t[a];t[a]=t[b];t[b]=x;}imp=true;}
+        }}
+      var L=0,ml=1e9;
+      for(i=0;i<t.length-1;i++){var l=D[t[i]*N+t[i+1]];L+=l;if(l<ml)ml=l;}
+      if(L>L0||L<0.8*L0||ml<80)continue;
+      var sep=1e9;
+      for(i=1;i<=n;i++)for(j=i+1;j<=n;j++){var q=D[t[i]*N+t[j]];if(q<sep)sep=q;}
+      var sc=Math.min(ml,sep),cr=0;
+      for(i=0;i<t.length-1;i++)cr+=X(t[i],t[i+1]);
+      // első szempont: minél kevesebb átkelés forgalmas úton / vasúton
+      if(!best||cr<best.cr||(cr===best.cr&&(sc>best.sc||(sc===best.sc&&L>best.L))))best={cr:cr,sc:sc,L:L,order:t.slice(1,n+1).map(function(v){return v-2})};
+    }
+    postMessage(best?{ok:true,order:best.order,L:best.L,cr:best.cr}:{ok:false});
+  };
+}
+var worker=null;
+function runSearch(msg){
+  return new Promise(function(res,rej){
+    if(!worker){
+      var src='('+workerMain.toString()+')()';
+      worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    }
+    worker.onmessage=function(e){res(e.data)};
+    worker.onerror=function(e){rej(e)};
+    worker.postMessage(msg);
+  });
+}
+
+/* ---------- Geometria ---------- */
+function dist(a,b){var R=6371000,r=Math.PI/180,la1=a[0]*r,lo1=a[1]*r,la2=b[0]*r,lo2=b[1]*r;
+  var x=(lo2-lo1)*Math.cos((la1+la2)/2),y=la2-la1;return R*Math.hypot(x,y);}
+function lerp(a,b,u){return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+function walk(seq,m){
+  var total=0,k;
+  for(k=0;k<seq.length-1;k++){
+    var L=dist(seq[k],seq[k+1]);
+    if(L>=m)return{p:lerp(seq[k],seq[k+1],m/L),d:100};
+    m-=L;total+=L;
+  }
+  return{p:seq[seq.length-1],d:total};
+}
+
+/* ---------- Utcaadat: OpenFreeMap vektoros térképcsempék (OpenStreetMap-adat) ---------- */
+// A nyilvános Overpass-szerverek gyakran túlterheltek, ezért az utcákat a z14-es vektorcsempék
+// "transportation_name" rétegéből vesszük (névvel ellátott utcavonalak). Gyors CDN, nincs kulcs.
+var cache=null; // {lat,lon,radius,nodes,ways}
+var Z=14,EXT=4096,NT=Math.pow(2,14),libs=null,tileTpl=null;
+function bbox(lat,lon,rad){
+  var dl=rad/6371000*180/Math.PI, dn=dl/Math.cos(lat*Math.PI/180);
+  return[lat-dl,lon-dn,lat+dl,lon+dn];
+}
+function userErr(m){var e=new Error(m);e.user=true;return e}
+function tileX(lon){return (lon+180)/360*NT}
+function tileY(lat){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*NT}
+function gLon(gx){return gx/EXT/NT*360-180}
+function gLat(gy){var n=Math.PI-2*Math.PI*gy/EXT/NT;return 180/Math.PI*Math.atan(Math.sinh(n))}
+async function fetchT(url,ms,kind){
+  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},ms);
+  try{var r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error('http '+r.status);return kind==='json'?await r.json():await r.arrayBuffer()}
+  finally{clearTimeout(to)}
+}
+// Erdei mód: ösvények, földutak és kisebb utak (a forgalmas főutak kimaradnak).
+var EKEEP={path:1,track:1,service:1,minor:1,tertiary:1,secondary:1};
+// Forgalmas út vagy vasút: ezek mellé nem teszünk pontot, és lehetőleg nem vezet át rajtuk a pálya.
+// Híd és alagút nem számít (alatta / fölötte biztonságos az átjutás).
+var BUSY={motorway:1,trunk:1,primary:1,secondary:1,tertiary:1,rail:1};
+async function loadData(lat,lon,len){
+  var rad=Math.max(600,len/2+200);
+  if(cache&&Math.abs(cache.lat-lat)<1e-7&&Math.abs(cache.lon-lon)<1e-7&&cache.radius>=rad)return cache;
+  var b=bbox(lat,lon,rad);
+  var x0=Math.floor(tileX(b[1])),x1=Math.floor(tileX(b[3])),y0=Math.floor(tileY(b[2])),y1=Math.floor(tileY(b[0]));
+  var bufs;
+  try{
+    if(!libs){
+      var m1=await import('https://cdn.jsdelivr.net/npm/@mapbox/vector-tile@2.0.3/+esm');
+      var m2=await import('https://cdn.jsdelivr.net/npm/pbf@4.0.1/+esm');
+      libs={VectorTile:m1.VectorTile,Pbf:m2.default};
+    }
+    if(!tileTpl)tileTpl=(await fetchT('https://tiles.openfreemap.org/planet',15000,'json')).tiles[0];
+    var jobs=[];
+    for(var tx=x0;tx<=x1;tx++)for(var ty=y0;ty<=y1;ty++)(function(tx,ty){
+      jobs.push(fetchT(tileTpl.replace('{z}',Z).replace('{x}',tx).replace('{y}',ty),20000).then(function(buf){return{tx:tx,ty:ty,buf:buf}}));
+    })(tx,ty);
+    bufs=await Promise.all(jobs);
+  }catch(e){
+    if(!navigator.onLine)throw userErr('Nincs internetkapcsolat. Ellenőrizd a kapcsolatot, és próbáld újra.');
+    throw userErr('A térképadat most nem tölthető le. Próbáld újra pár perc múlva.');
+  }
+  var nodes=new Map(),ways=[],inner=new Set(),busy=[];
+  bufs.forEach(function(t){
+    var layer=new libs.VectorTile(new libs.Pbf(t.buf)).layers.transportation;
+    if(!layer)return;
+    var sc=EXT/layer.extent;
+    for(var i=0;i<layer.length;i++){
+      var f=layer.feature(i),pr=f.properties;
+      if(f.type!==2)continue;
+      if(BUSY[pr.class]&&pr.brunnel!=='bridge'&&pr.brunnel!=='tunnel'&&pr.subclass!=='subway')
+        f.loadGeometry().forEach(function(line){
+          for(var q=0;q<line.length-1;q++){var a=line[q],b=line[q+1];
+            busy.push(gLat(t.ty*EXT+a.y*sc),gLon(t.tx*EXT+a.x*sc),gLat(t.ty*EXT+b.y*sc),gLon(t.tx*EXT+b.x*sc))}
+        });
+      if(!EKEEP[pr.class]||(pr.class==='path'&&pr.subclass==='platform'))continue;
+      f.loadGeometry().forEach(function(line){
+        var ids=[];
+        line.forEach(function(pt){
+          var lx=Math.round(pt.x*sc),ly=Math.round(pt.y*sc),gx=t.tx*EXT+lx,gy=t.ty*EXT+ly,id=gx*1e8+gy;
+          if(!nodes.has(id))nodes.set(id,[gLat(gy),gLon(gx)]);
+          if(lx>0&&lx<EXT&&ly>0&&ly<EXT)inner.add(id); // a csempe saját területén (nem a szélén levágott pont)
+          if(ids[ids.length-1]!==id)ids.push(id);
+        });
+        if(ids.length>=2)ways.push({tags:{highway:pr.class,sub:pr.subclass||''},nodes:ids});
+      });
+    }
+  });
+  snapEnds(nodes,ways,inner);
+  var junctions=findJunctions(nodes,ways,inner);
+  cache={lat:lat,lon:lon,radius:rad,nodes:nodes,ways:ways,junctions:junctions,busy:busy,place:cache&&cache.lat===lat&&cache.lon===lon?cache.place:undefined};
+  return cache;
+}
+function kindName(t){
+  if(t.highway==='track')return 'földút';
+  if(t.highway==='path')return({steps:'lépcső',footway:'gyalogút',cycleway:'kerékpárút',bridleway:'lovaglóút'})[t.sub]||'ösvény';
+  return 'út';
+}
+function xyFn(nodes){
+  var lat0=0,c=0;nodes.forEach(function(p){lat0+=p[0];c++});lat0=c?lat0/c:0;
+  var kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;
+  return function(id){var p=nodes.get(id);return[p[1]*kx,p[0]*ky]};
+}
+// T-elágazás: ha egy szabad ösvényvég 3 m-en belül egy másik vonalra esik, de nincs ott közös pont,
+// a végpontot beszúrjuk abba a vonalba, így közös csomópont (elágazás) lesz. Rácsos kereséssel (gyors).
+function snapEnds(nodes,ways,inner){
+  var xy=xyFn(nodes),G=20,grid=new Map(),deg=new Map();
+  ways.forEach(function(w){w.nodes.forEach(function(id,k){
+    var d=deg.get(id)||0;deg.set(id,d+((k===0||k===w.nodes.length-1)?1:2));})});
+  ways.forEach(function(w,wi){
+    for(var k=0;k<w.nodes.length-1;k++){
+      var A=xy(w.nodes[k]),B=xy(w.nodes[k+1]);
+      var x0=Math.floor((Math.min(A[0],B[0])-3)/G),x1=Math.floor((Math.max(A[0],B[0])+3)/G),y0=Math.floor((Math.min(A[1],B[1])-3)/G),y1=Math.floor((Math.max(A[1],B[1])+3)/G);
+      if((x1-x0+1)*(y1-y0+1)>400)continue;
+      for(var gx=x0;gx<=x1;gx++)for(var gy=y0;gy<=y1;gy++){var key=gx+':'+gy,a=grid.get(key);if(!a){a=[];grid.set(key,a)}a.push(wi,k)}
+    }
+  });
+  var ins=[];
+  ways.forEach(function(w,wi){
+    [w.nodes[0],w.nodes[w.nodes.length-1]].forEach(function(id){
+      if(!inner.has(id)||deg.get(id)!==1)return; // csak szabad vég, a csempe belsejében
+      var P=xy(id),cell=grid.get(Math.floor(P[0]/G)+':'+Math.floor(P[1]/G));if(!cell)return;
+      var best=null;
+      for(var c=0;c<cell.length;c+=2){
+        var wj=cell[c],k=cell[c+1];if(wj===wi)continue;
+        var o=ways[wj];if(o.nodes.indexOf(id)>=0)continue;
+        var A=xy(o.nodes[k]),B=xy(o.nodes[k+1]),dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy;if(!L2)continue;
+        var t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L2;if(t<=0||t>=1)continue;
+        var qx=A[0]+t*dx-P[0],qy=A[1]+t*dy-P[1],d2=qx*qx+qy*qy;
+        if(d2<=9&&(!best||d2<best.d2))best={wj:wj,k:k,t:t,d2:d2};
+      }
+      if(best)ins.push({wj:best.wj,k:best.k,t:best.t,id:id});
+    });
+  });
+  ins.sort(function(a,b){return a.wj-b.wj||b.k-a.k||b.t-a.t});
+  ins.forEach(function(e){ways[e.wj].nodes.splice(e.k+1,0,e.id)});
+}
+// Elágazás: olyan pont, ahonnan legalább 3 irányba megy vonal, és legalább az egyik ösvény vagy földút.
+function findJunctions(nodes,ways,inner){
+  var adj=new Map(),kinds=new Map(),out=[];
+  function add(a,b){var s=adj.get(a);if(!s){s=new Set();adj.set(a,s)}s.add(b)}
+  ways.forEach(function(w){
+    var kn=kindName(w.tags);
+    w.nodes.forEach(function(id,k){
+      if(k)add(id,w.nodes[k-1]);if(k<w.nodes.length-1)add(id,w.nodes[k+1]);
+      var s=kinds.get(id);if(!s){s=new Set();kinds.set(id,s)}s.add(kn);
+    });
+  });
+  var order=['ösvény','gyalogút','lépcső','földút','kerékpárút','lovaglóút','út'];
+  adj.forEach(function(s,id){
+    if(s.size<3||!inner.has(id))return;
+    var ks=Array.from(kinds.get(id));
+    if(!ks.some(function(k){return k!=='út'}))return;
+    ks.sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
+    out.push({p:nodes.get(id),name:(ks.length>1?ks.join(' / '):ks[0])+' elágazás'});
+  });
+  return out;
+}
+async function getPlace(lat,lon){
+  try{
+    var ctl=new AbortController();setTimeout(function(){ctl.abort()},5000);
+    var r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=hu&lat='+lat+'&lon='+lon,{signal:ctl.signal});
+    if(!r.ok)return null;
+    var a=(await r.json()).address||{};
+    return a.city||a.town||a.village||a.municipality||a.suburb||null;
+  }catch(e){return null}
+}
+
+/* ---------- Pálya építése ---------- */
+function prepare(data,S){
+  var nodes=data.nodes,named=[];
+  data.ways.forEach(function(w){named.push({name:kindName(w.tags),ids:w.nodes,pts:w.nodes.map(function(n){return nodes.get(n)})})});
+  // rajt vonala: legközelebbi vetített pont
+  var cl=Math.cos(S[0]*Math.PI/180),R=6371000,k=Math.PI/180*R,best=null;
+  named.forEach(function(w){
+    for(var i=0;i<w.pts.length-1;i++){
+      var a=w.pts[i],b=w.pts[i+1];
+      var ax=(a[1]-S[1])*cl*k,ay=(a[0]-S[0])*k,bx=(b[1]-S[1])*cl*k,by=(b[0]-S[0])*k;
+      var dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0;
+      var d=Math.hypot(ax+u*dx,ay+u*dy);
+      if(!best||d<best.d)best={d:d,w:w,i:i,u:u};
+    }
+  });
+  if(!best||best.d>60)throw userErr('A rajt legyen egy ösvényen vagy úton (60 m-en belül).');
+  var w=best.w,A=w.pts[best.i],B=w.pts[best.i+1],P=lerp(A,B,best.u);
+  // forgalmas utak méterben, a rajthoz képest
+  var kx=111320*Math.cos(S[0]*Math.PI/180),ky=110540,bl=data.busy,Bm=new Float64Array(bl.length);
+  for(var q=0;q<bl.length;q+=2){Bm[q]=(bl[q+1]-S[1])*kx;Bm[q+1]=(bl[q]-S[0])*ky}
+  function toXY(p){return[(p[1]-S[1])*kx,(p[0]-S[0])*ky]}
+  function nearBusy(p,lim){var P=toXY(p),l2=lim*lim;
+    for(var q=0;q<Bm.length;q+=4){var ax=Bm[q],ay=Bm[q+1],dx=Bm[q+2]-ax,dy=Bm[q+3]-ay;
+      if(Math.min(ax,ax+dx)-lim>P[0]||Math.max(ax,ax+dx)+lim<P[0]||Math.min(ay,ay+dy)-lim>P[1]||Math.max(ay,ay+dy)+lim<P[1])continue;
+      var L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,((P[0]-ax)*dx+(P[1]-ay)*dy)/L2)):0,ex=ax+u*dx-P[0],ey=ay+u*dy-P[1];
+      if(ex*ex+ey*ey<l2)return true}
+    return false}
+  var corners=data.junctions.filter(function(c){return!nearBusy(c.p,30)});
+  if(!corners.length)throw userErr('Itt nem találtam elég ösvény-elágazást; próbálj kisebb pontszámot vagy rövidebb pályát.');
+  // cél
+  var fw=walk([P].concat(w.pts.slice(best.i+1)),100),bw=walk([P].concat(w.pts.slice(0,best.i+1).reverse()),100);
+  var opts=[fw,bw].filter(function(o){return o.d>=60});
+  if(!opts.length)throw userErr('A rajt ösvénye túl rövid a célhoz. Válassz másik rajtot.');
+  var full=opts.filter(function(o){return o.d>=100});
+  if(full.length)opts=full; else opts=[opts.sort(function(a,b){return b.d-a.d})[0]];
+  function nearestCorner(p){var m=1e9;corners.forEach(function(c){var d=dist(p,c.p);if(d<m)m=d});return m}
+  var F=opts.reduce(function(a,b){return nearestCorner(b.p)>nearestCorner(a.p)?b:a}).p;
+  return{S:S,F:F,P:P,streetName:w.name,corners:corners,Bm:Bm,toXY:toXY};
+}
+function candidates(ctx,rmax){
+  var arr=ctx.corners.map(function(c){return{p:c.p,name:c.name,d:dist(ctx.S,c.p)}}).sort(function(a,b){return a.d-b.d}),C=[];
+  arr.forEach(function(c){
+    if(c.d>rmax||c.d<90||dist(ctx.F,c.p)<90)return;
+    for(var i=0;i<C.length;i++)if(dist(C[i].p,c.p)<70)return;
+    C.push(c);
+  });
+  return C;
+}
+async function build(ctx,len,n,seed){
+  var L0=len*1000,base=L0/4+20,C=null,r=null;
+  var few='Itt nem találtam elég ösvény-elágazást; próbálj kisebb pontszámot vagy rövidebb pályát.';
+  // Hosszú pályán a nagy körből véletlenül választott pontok túl hosszú pályát adnak,
+  // ezért kisebb körrel is próbálkozunk (és nagyobbal, ha kevés a sarok).
+  var fs=[1,0.75,1.3,0.55,0.4],Bm=ctx.Bm;
+  function crosses(p,q){var a=ctx.toXY(p),b=ctx.toXY(q);
+    function o(ax,ay,bx,by,cx,cy){return(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)}
+    for(var s=0;s<Bm.length;s+=4){var cx=Bm[s],cy=Bm[s+1],dx=Bm[s+2],dy=Bm[s+3];
+      if(Math.max(cx,dx)<Math.min(a[0],b[0])||Math.min(cx,dx)>Math.max(a[0],b[0])||Math.max(cy,dy)<Math.min(a[1],b[1])||Math.min(cy,dy)>Math.max(a[1],b[1]))continue;
+      if((o(cx,cy,dx,dy,a[0],a[1])>0)!==(o(cx,cy,dx,dy,b[0],b[1])>0)&&(o(a[0],a[1],b[0],b[1],cx,cy)>0)!==(o(a[0],a[1],b[0],b[1],dx,dy)>0))return true}
+    return false}
+  function search(C){
+    var pts=[ctx.S,ctx.F].concat(C.map(function(c){return c.p})),XY=[];
+    pts.forEach(function(p){var q=ctx.toXY(p);XY.push(q[0],q[1])});
+    return runSearch({S:ctx.S,F:ctx.F,C:C.map(function(c){return c.p}),n:n,L:L0,seed:seed,B:Bm,XY:XY});
+  }
+  // 1. kör: csak olyan pontok, amelyek a rajttal egy oldalon vannak (a rajtból odáig nem kell forgalmas utat keresztezni)
+  // 2. kör: minden pont, de a kevesebb átkelés az erősebb szempont
+  for(var pass=0;pass<2&&!(r&&r.ok&&r.cr===0);pass++){
+    for(var i=0;i<fs.length;i++){
+      C=candidates(ctx,base*fs[i]);
+      if(pass===0)C=C.filter(function(c){return!crosses(ctx.S,c.p)});
+      if(C.length<n)continue;
+      var rr=await search(C);
+      if(rr.ok&&(!r||!r.ok||rr.cr<r.cr)){r=rr;r.C=C}
+      if(rr.ok&&rr.cr===0)break;
+    }
+  }
+  if(r&&r.ok){C=r.C;ctx.cr=r.cr}
+  if(!r||!r.ok)throw userErr(few);
+  return r.order.map(function(i){return C[i]});
+}
+
+/* ---------- Térkép ---------- */
+var map=L.map('map',{scrollWheelZoom:false}).setView([47.5,19.05],7);
+// Alaptérkép: OpenFreeMap vektoros térkép (ösvényekkel). Ha nem tölthető be, OpenStreetMap csempék.
+var OSMATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> közreműködők';
+setTimeout(async function(){ // a szkript végén fut, amikor a lenti segédfüggvények már beálltak
+  try{
+    await loadMapLibre();
+    if(!L.maplibreGL)await new Promise(function(ok,bad){var sc=document.createElement('script');
+      sc.src='https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js';
+      sc.integrity='sha384-4CB9Vtol9LN6lGgBCvmPLbUEZwilrqIvPieSRurgAXAB7FVJaLS9n8WyAIA5wjQ+';sc.crossOrigin='anonymous';
+      sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc)});
+    var st=await forestStyle();
+    L.maplibreGL({style:st,attribution:'&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> '+OSMATTR}).addTo(map);
+  }catch(e){
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:OSMATTR}).addTo(map);
+  }
+},0);
+var startMarker=null,courseLayer=L.layerGroup().addTo(map),current=null;
+function fmtCoord(ll){return ll[0].toFixed(6)+', '+ll[1].toFixed(6)}
+function setStart(ll,fromInput){
+  start=ll;
+  if(startMarker)startMarker.setLatLng(ll);else startMarker=L.circleMarker(ll,{radius:6,color:'#FF5A00',weight:3,fillOpacity:.4}).addTo(map);
+  if(!fromInput)$('coord').value=fmtCoord(ll);
+  clearCourse();
+}
+var start=null;
+map.on('click',function(e){setStart([e.latlng.lat,e.latlng.lng])});
+function parseCoord(s){
+  var m=String(s).replace(/[;,]/g,' ').trim().split(/\s+/);
+  if(m.length!==2)return null;
+  var a=parseFloat(m[0]),b=parseFloat(m[1]);
+  if(!isFinite(a)||!isFinite(b)||Math.abs(a)>90||Math.abs(b)>180)return null;
+  return[a,b];
+}
+$('coord').addEventListener('change',function(){
+  var c=parseCoord(this.value);
+  if(!c){status('Ilyen formában add meg: 47.641034, 19.966780',true);return}
+  status('');setStart(c,true);map.setView(c,Math.max(map.getZoom(),15));
+});
+$('geo').addEventListener('click',function(){
+  if(!navigator.geolocation){status('A böngésződ nem tud helyet meghatározni.',true);return}
+  status('Helyzet keresése…');
+  navigator.geolocation.getCurrentPosition(function(p){status('');var c=[p.coords.latitude,p.coords.longitude];setStart(c);map.setView(c,16)},function(e){
+    var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    if(e&&e.code===1)status(ios?'A böngésző nem kapott engedélyt a helyzetedhez. iPhone-on: Beállítások → Adatvédelem és biztonság → Helymeghatározás → legyen bekapcsolva, és a böngésződnél (Safari-webhelyek vagy Chrome) „App használata közben”. Utána töltsd újra az oldalt.':'A böngésző nem kapott engedélyt a helyzetedhez. Engedélyezd a helymeghatározást ennek az oldalnak (a címsor melletti ikonnál vagy a telefon beállításaiban), majd próbáld újra.',true);
+    else if(e&&e.code===3)status('Nem sikerült időben meghatározni a helyzetedet. Menj szabad ég alá, és próbáld újra – vagy kattints a térképre.',true);
+    else status('A helyzeted most nem érhető el. Kattints a térképre, vagy írd be a koordinátát.',true);
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+});
+function status(t,err){var s=$('status');s.textContent=t;s.className=err?'err':''}
+
+function clearCourse(){courseLayer.clearLayers();current=null;$('result').style.display='none'}
+function triIcon(deg){
+  return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],
+    html:'<svg width="34" height="34" viewBox="-17 -17 34 34" style="transform:rotate('+deg+'deg)"><polygon points="0,-14 12.1,7 -12.1,7" fill="none" stroke="'+PURPLE+'" stroke-width="3" stroke-linejoin="round"/></svg>'});
+}
+function drawCourse(){
+  courseLayer.clearLayers();
+  if(!current)return;
+  var seq=[current.S].concat(current.ctrls.map(function(c){return c.p}),[current.F]);
+  var pp=seq.map(function(p){return map.latLngToLayerPoint(p)});
+  var last=seq.length-1;
+  for(var i=0;i<last;i++){
+    var a=pp[i],b=pp[i+1],d=a.distanceTo(b);
+    var ra=i===0?R_PX:R_PX+0,rb=i+1===last?R_PX+4:R_PX;
+    if(d<=ra+rb+2)continue;
+    var ua=a.add(b.subtract(a).multiplyBy(ra/d)),ub=b.subtract(b.subtract(a).multiplyBy(rb/d));
+    L.polyline([map.layerPointToLatLng(ua),map.layerPointToLatLng(ub)],{color:PURPLE,weight:3,opacity:.9,interactive:false}).addTo(courseLayer);
+  }
+  var a0=pp[0],b0=pp[1],ang=Math.atan2(b0.x-a0.x,-(b0.y-a0.y))*180/Math.PI;
+  L.marker(current.S,{icon:triIcon(ang),interactive:false,keyboard:false}).addTo(courseLayer);
+  current.ctrls.forEach(function(c,i){
+    L.circleMarker(c.p,{radius:R_PX,color:PURPLE,weight:3,fill:false,interactive:false}).addTo(courseLayer);
+    // szám: a kör külső oldalán, a két szomszéd szakasztól távolabb
+    var P=pp[i+1],pr=pp[i],nx=pp[i+2],v1=pr.subtract(P),v2=nx.subtract(P);
+    var l1=Math.hypot(v1.x,v1.y)||1,l2=Math.hypot(v2.x,v2.y)||1;
+    var vx=-(v1.x/l1+v2.x/l2),vy=-(v1.y/l1+v2.y/l2),vl=Math.hypot(vx,vy);
+    if(vl<.2){vx=1;vy=-1;vl=Math.SQRT2}
+    var off=R_PX+9,lx=P.x+vx/vl*off,ly=P.y+vy/vl*off;
+    L.marker(map.layerPointToLatLng(L.point(lx,ly)),{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="ctl-label" style="transform:translate(-50%,-50%)">'+(i+1)+'</div>'})}).addTo(courseLayer);
+  });
+  L.circleMarker(current.F,{radius:R_PX+4,color:PURPLE,weight:3,fill:false,interactive:false}).addTo(courseLayer);
+  L.circleMarker(current.F,{radius:R_PX-2,color:PURPLE,weight:3,fill:false,interactive:false}).addTo(courseLayer);
+}
+map.on('zoomend',drawCourse);
+
+/* ---------- Táblázat, XML ---------- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fillResult(){
+  var c=current,tb=$('rows'),cum=0;tb.innerHTML='';
+  function row(n,name,leg,tot){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="n">'+n+'</td><td>'+esc(name)+'</td><td class="n">'+leg+'</td><td class="n">'+tot+'</td>';
+    tb.appendChild(tr);
+  }
+  row('Rajt',c.streetName,'','0');
+  c.legs.forEach(function(l,i){
+    cum+=l;
+    var last=i===c.legs.length-1;
+    row(last?'Cél':String(i+1),last?c.streetName:c.ctrls[i].name,l,cum);
+  });
+  c.total=cum;
+  $('summary').innerHTML='<strong>'+esc(c.name)+'</strong> – összhossz: <strong>'+cum+' m</strong> ('+c.ctrls.length+' pont)'+(c.cr?' – <span style="color:#B3261E">figyelem: '+c.cr+' helyen forgalmas utat vagy vasutat keresztez</span>':'');
+  $('printname').textContent=c.name+' – '+cum+' m';
+  $('result').style.display='block';
+}
+function makeXML(c){
+  var seq=[c.S].concat(c.ctrls.map(function(x){return x.p}),[c.F]);
+  function pos(p){return '<Position lng="'+p[1].toFixed(6)+'" lat="'+p[0].toFixed(6)+'"/>'}
+  var now=new Date(),pad=function(x){return String(x).padStart(2,'0')};
+  var ct=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'T'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+  var x='<?xml version="1.0" encoding="UTF-8"?>\n<CourseData xmlns="http://www.orienteering.org/datastandard/3.0" iofVersion="3.0" createTime="'+ct+'" creator="VirtuO">\n  <Event>\n    <Name>'+esc(c.name)+'</Name>\n  </Event>\n  <RaceCourseData>\n    <Map>\n      <Scale>5000</Scale>\n    </Map>\n';
+  x+='    <Control type="Start">\n      <Id>STA1</Id>\n      '+pos(c.S)+'\n    </Control>\n';
+  c.ctrls.forEach(function(k,i){x+='    <Control type="Control">\n      <Id>'+(31+i)+'</Id>\n      '+pos(k.p)+'\n    </Control>\n'});
+  x+='    <Control type="Finish">\n      <Id>FIN1</Id>\n      '+pos(c.F)+'\n    </Control>\n';
+  x+='    <Course>\n      <Name>'+esc(c.name)+'</Name>\n      <Length>'+c.total+'</Length>\n      <CourseControl type="Start">\n        <Control>STA1</Control>\n      </CourseControl>\n';
+  c.ctrls.forEach(function(k,i){x+='      <CourseControl type="Control">\n        <Control>'+(31+i)+'</Control>\n        <LegLength>'+c.legs[i]+'</LegLength>\n      </CourseControl>\n'});
+  x+='      <CourseControl type="Finish">\n        <Control>FIN1</Control>\n        <LegLength>'+c.legs[c.legs.length-1]+'</LegLength>\n      </CourseControl>\n    </Course>\n  </RaceCourseData>\n</CourseData>\n';
+  return x;
+}
+function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[őŐ]/g,'o').replace(/[űŰ]/g,'u').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+
+/* ---------- Vezérlés ---------- */
+var seed=Math.floor(Math.random()*1e6),busy=false,ctxCache=null;
+// Pálya neve: „<település> teszt pálya <sorszám>”. A sorszám településenként nő ebben a böngészőben.
+var nameCounts={};
+function courseName(place){
+  var p=place||'VirtuO',k='vo-eg-count:'+p,n=0;
+  try{n=parseInt(localStorage.getItem(k),10)||0}catch(e){}
+  n=Math.max(n,nameCounts[p]||0)+1;nameCounts[p]=n;
+  try{localStorage.setItem(k,String(n))}catch(e){}
+  return p+' erdei pálya '+n;
+}
+async function generate(newSeed){
+  if(busy)return;
+  if(!start){status('Előbb válaszd ki a rajtot a térképen.',true);return}
+  var len=parseFloat($('len').value),n=parseInt($('cnt').value,10);
+  if(!(len>=0.5&&len<=10)){status('A pályahossz 0,5 és 10 km között legyen.',true);return}
+  if(!(n>=3&&n<=25)){status('A pontszám 3 és 25 között legyen.',true);return}
+  busy=true;$('make').disabled=$('again').disabled=true;
+  try{
+    status('Ösvények lekérése…');
+    var data=await loadData(start[0],start[1],len*1000);
+    var ctx=prepare(data,start);
+    status('Pálya keresése…');
+    if(newSeed)seed++;    await new Promise(function(r){setTimeout(r,20)});
+    var ctrls=await build(ctx,len,n,seed);
+    if(data.place===undefined)data.place=await getPlace(start[0],start[1]);
+    var seq=[ctx.S].concat(ctrls.map(function(c){return c.p}),[ctx.F]),legs=[];
+    for(var i=0;i<seq.length-1;i++)legs.push(Math.round(dist(seq[i],seq[i+1])));
+    current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:ctx.streetName,name:courseName(data.place),cr:ctx.cr||0};
+    fillResult();drawCourse();
+    var bnds=L.latLngBounds(seq);map.fitBounds(bnds,{padding:[30,30]});
+    status('');
+  }catch(e){
+    clearCourse();
+    status(e&&e.user?e.message:'Valami hiba történt: '+(e&&e.message||e)+'. Próbáld újra.',true);
+  }finally{busy=false;$('make').disabled=$('again').disabled=false}
+}
+$('make').addEventListener('click',function(){generate(false)});
+$('again').addEventListener('click',function(){generate(true)});
+$('dl').addEventListener('click',function(){
+  if(!current)return;
+  var blob=new Blob([makeXML(current)],{type:'application/xml'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=(slug(current.name)||'palya')+'.xml';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+/* Pálya-link (VirtuO-HQ/Design/course-link.md v1): virtuo://course?d=<base64url(JSON {v:1,n,c:[kind,code,latE6,lonE6,...]})> */
+function e6(x){var v=x*1000000;return Math.sign(v)*Math.floor(Math.abs(v)+0.5)}
+function courseLink(c){
+  var arr=[0,'STA1',e6(c.S[0]),e6(c.S[1])];
+  c.ctrls.forEach(function(k,i){arr.push(1,String(31+i),e6(k.p[0]),e6(k.p[1]))});
+  arr.push(2,'FIN1',e6(c.F[0]),e6(c.F[1]));
+  var bytes=new TextEncoder().encode(JSON.stringify({v:1,n:c.name,c:arr})),bin='';
+  bytes.forEach(function(b){bin+=String.fromCharCode(b)});
+  return 'virtuo://course?d='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){$('share').style.display='inline-block';$('linkhint').style.display='block'}
+$('share').addEventListener('click',function(){
+  if(!current)return;
+  location.href=courseLink(current);
+});
+/* ---------- PDF: A4 lap térképpel és pontlistával (vászonra rajzolva, ékezetek miatt képként) ---------- */
+var jspdfP=null;
+function loadJsPDF(){
+  if(window.jspdf)return Promise.resolve();
+  if(!jspdfP)jspdfP=new Promise(function(ok,bad){var sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    sc.integrity='sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk';sc.crossOrigin='anonymous';
+    sc.onload=ok;sc.onerror=function(){jspdfP=null;bad(new Error('jspdf'))};document.head.appendChild(sc)});
+  return jspdfP;
+}
+// Vektoros térkép (MapLibre + OpenFreeMap): bármilyen felbontásban éles, nem nagyított csempekép.
+var mlP=null,PDF_K=2; // PDF_K: a vászon felbontás-szorzója (2 = 300 dpi)
+function loadMapLibre(){
+  if(window.maplibregl)return Promise.resolve();
+  if(!mlP)mlP=new Promise(function(ok,bad){var sc=document.createElement('script');
+    sc.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    sc.integrity='sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj';sc.crossOrigin='anonymous';
+    sc.onload=ok;sc.onerror=function(){mlP=null;bad(new Error('maplibre'))};document.head.appendChild(sc)});
+  return mlP;
+}
+// Térképstílus (OpenFreeMap Liberty) erdei kiegészítéssel – a képernyős térkép és a PDF is ezt használja.
+var styleP=null;
+function forestStyle(){
+  if(!styleP)styleP=(async function(){
+    var style=await fetchT('https://tiles.openfreemap.org/styles/liberty',15000,'json');
+    // 3D épületek helyett lapos épületek minden nagyításon (papíron a 3D árnyék zavaros)
+    style.layers=style.layers.filter(function(l){if(l.id==='building')delete l.maxzoom;return l.type!=='fill-extrusion'});
+    // ösvények és földutak papíron is jól látszó fekete szaggatott vonallal (a feliratok alatt)
+    var fi=style.layers.findIndex(function(l){return l.type==='symbol'});if(fi<0)fi=style.layers.length;
+    style.layers.splice(fi,0,
+      {id:'vo-track',type:'line',source:'openmaptiles','source-layer':'transportation',filter:['==',['get','class'],'track'],
+        layout:{'line-cap':'butt'},paint:{'line-color':'#3b2a18','line-width':2.4,'line-dasharray':[3,1.2]}},
+      {id:'vo-path',type:'line',source:'openmaptiles','source-layer':'transportation',filter:['all',['==',['get','class'],'path'],['!=',['get','subclass'],'platform']],
+        layout:{'line-cap':'butt'},paint:{'line-color':'#111','line-width':1.6,'line-dasharray':[2.5,1.5]}});
+    return style;
+  })().catch(function(e){styleP=null;throw e});
+  return styleP.then(function(st){return JSON.parse(JSON.stringify(st))});
+}
+async function vectorMap(cx,cy,span,w,h){
+  await loadMapLibre();
+  var div=document.createElement('div');
+  div.style.cssText='position:fixed;left:-10000px;top:0;width:'+w+'px;height:'+h+'px';
+  document.body.appendChild(div);
+  var map=null;
+  try{
+    var style=await forestStyle();
+    map=new maplibregl.Map({container:div,style:style,
+      center:[cx*360-180,180/Math.PI*Math.atan(Math.sinh(Math.PI*(1-2*cy)))],zoom:Math.log2(1/(span*512)),
+      interactive:false,attributionControl:false,pixelRatio:PDF_K,preserveDrawingBuffer:true,fadeDuration:0});
+    await new Promise(function(ok,bad){
+      var to=setTimeout(function(){bad(new Error('timeout'))},25000);
+      map.once('idle',function(){clearTimeout(to);ok()});
+    });
+    var out=document.createElement('canvas'),src=map.getCanvas();
+    out.width=src.width;out.height=src.height;out.getContext('2d').drawImage(src,0,0);
+    return out;
+  }finally{if(map)map.remove();div.remove()}
+}
+function wx(lon){return (lon+180)/360}
+function wy(lat){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2}
+function loadImg(src){return new Promise(function(ok){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
+async function makePdfCanvas(c){
+  var W=1240,H=1754,M=70,cv=document.createElement('canvas');cv.width=W*PDF_K;cv.height=H*PDF_K;
+  var g=cv.getContext('2d');g.scale(PDF_K,PDF_K);g.imageSmoothingQuality='high';
+  var FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  var total=c.legs.reduce(function(a,b){return a+b},0);
+  g.fillStyle='#17522F';g.font='700 40px '+FONT;g.fillText(c.name,M,M+34);
+  g.fillStyle='#333';g.font='400 26px '+FONT;
+  // térkép-ablak
+  var mx=M,my=M+70,mw=W-2*M,mh=1090;
+  var pts=[c.S].concat(c.ctrls.map(function(k){return k.p}),[c.F]);
+  var xs=pts.map(function(p){return wx(p[1])}),ys=pts.map(function(p){return wy(p[0])});
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+  var cx=(x0+x1)/2,cy=(y0+y1)/2,span=Math.max((x1-x0)/mw,(y1-y0)/mh)*1.25; // világ-egység / képpont
+  var z=Math.min(18,Math.floor(Math.log2(1/(span*256)))),n=Math.pow(2,z),s=1/(span*256*n); // s: csempe-nagyítás (1..2)
+  var px=function(p){return[mx+mw/2+(wx(p[1])-cx)*n*256*s,my+mh/2+(wy(p[0])-cy)*n*256*s]};
+  g.save();g.beginPath();g.rect(mx,my,mw,mh);g.clip();
+  var tx0=Math.floor((cx-mw/2/(256*s*n))*n),tx1=Math.floor((cx+mw/2/(256*s*n))*n),ty0=Math.floor((cy-mh/2/(256*s*n))*n),ty1=Math.floor((cy+mh/2/(256*s*n))*n);
+  var vimg=null;
+  try{vimg=await vectorMap(cx,cy,span,mw,mh)}catch(e){vimg=null} // ha nem megy (pl. nincs WebGL): csempeképek
+  var jobs=[];
+  if(!vimg)for(var tx=tx0;tx<=tx1;tx++)for(var ty=ty0;ty<=ty1;ty++)(function(tx,ty){
+    jobs.push(loadImg('https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png').then(function(im){return{tx:tx,ty:ty,im:im}}));
+  })(tx,ty);
+  var tiles=await Promise.all(jobs),missing=tiles.some(function(t){return!t.im});
+  if(vimg)g.drawImage(vimg,mx,my,mw,mh);
+  else if(missing&&cache){ // tartalék: a letöltött utcavonalak szürkén
+    g.strokeStyle='#bbb';g.lineCap='round';
+    cache.ways.forEach(function(w){g.lineWidth=w.tags.highway==='service'?2:5;g.beginPath();w.nodes.forEach(function(id,i){var q=px(cache.nodes.get(id));if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1])});g.stroke()});
+  }else tiles.forEach(function(t){
+    var X=mx+mw/2+(t.tx/n-cx)*n*256*s,Y=my+mh/2+(t.ty/n-cy)*n*256*s;g.drawImage(t.im,X,Y,256*s+0.5,256*s+0.5)});
+  // pálya
+  var Rc=20,P='#B8298F';g.strokeStyle=P;g.fillStyle=P;g.lineWidth=3.5;
+  var q=pts.map(px);
+  for(var i=0;i<q.length-1;i++){var a=q[i],b=q[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<2*Rc+4)continue;
+    var ra=i===0?Rc+6:Rc,rb=i===q.length-2?Rc+8:Rc;g.beginPath();g.moveTo(a[0]+dx/L*ra,a[1]+dy/L*ra);g.lineTo(b[0]-dx/L*rb,b[1]-dy/L*rb);g.stroke()}
+  var an=Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]);g.beginPath();
+  for(var k=0;k<3;k++){var t=an+k*2*Math.PI/3,xx=q[0][0]+26*Math.cos(t),yy=q[0][1]+26*Math.sin(t);if(k)g.lineTo(xx,yy);else g.moveTo(xx,yy)}g.closePath();g.stroke();
+  g.font='700 34px '+FONT;g.lineJoin='round';
+  for(i=1;i<q.length-1;i++){g.beginPath();g.arc(q[i][0],q[i][1],Rc,0,2*Math.PI);g.stroke();
+    g.strokeStyle='#fff';g.lineWidth=6;g.strokeText(String(i),q[i][0]+Rc+3,q[i][1]-Rc+6);g.fillText(String(i),q[i][0]+Rc+3,q[i][1]-Rc+6);g.strokeStyle=P;g.lineWidth=3.5}
+  var f=q[q.length-1];g.beginPath();g.arc(f[0],f[1],Rc-6,0,2*Math.PI);g.stroke();g.beginPath();g.arc(f[0],f[1],Rc+4,0,2*Math.PI);g.stroke();
+  g.restore();g.strokeStyle='#999';g.lineWidth=1.5;g.strokeRect(mx,my,mw,mh);
+  // méretarány és lépték (150 dpi: 1 képpont = 0,1693 mm)
+  var mpp=156543.03392*Math.cos(c.S[0]*Math.PI/180)/n/s,den=Math.round(mpp/0.00016933/100)*100;
+  var bar=mpp>2?500:200,bl=bar/mpp;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(mx+10,my+mh-52,bl+120,42);
+  g.fillStyle='#000';g.fillRect(mx+20,my+mh-26,bl,6);g.font='400 22px '+FONT;g.fillText(bar+' m',mx+30+bl,my+mh-17);
+  g.fillStyle='#333';g.font='400 26px '+FONT;
+  g.fillText(c.ctrls.length+' pont · '+total.toLocaleString('hu-HU')+' m légvonalban · kb. 1:'+den.toLocaleString('hu-HU'),M,M+70-14);
+  // pontlista két oszlopban
+  var rows=[['Rajt',c.streetName||'',''],].concat(c.ctrls.map(function(k,i){return[String(i+1),k.name,c.legs[i]+' m']}),[['Cél',c.streetName||'',c.legs[c.legs.length-1]+' m']]);
+  var half=Math.ceil(rows.length/2),colW=(W-2*M)/2,ty=my+mh+44,lh=Math.min(36,(H-70-ty)/half);
+  g.font='400 '+Math.round(lh*0.66)+'px '+FONT;
+  rows.forEach(function(r,i){var col=i<half?0:1,y=ty+(i%half)*lh,x=M+col*colW;
+    g.fillStyle=P;g.font='700 '+Math.round(lh*0.66)+'px '+FONT;g.fillText(r[0],x,y);
+    g.fillStyle='#222';g.font='400 '+Math.round(lh*0.66)+'px '+FONT;
+    var name=r[1];while(g.measureText(name).width>colW-150&&name.length>4)name=name.slice(0,-2);if(name!==r[1])name=name.replace(/.$/,'…');
+    g.fillText(name,x+70,y);g.textAlign='right';g.fillText(r[2],x+colW-20,y);g.textAlign='left'});
+  g.fillStyle='#666';g.font='400 20px '+FONT;
+  g.fillText('Térkép: '+(vimg?'© OpenFreeMap © OpenMapTiles ':'')+'© OpenStreetMap közreműködők · VirtuO erdei tesztpálya – virtuo.run',M,H-30);
+  return cv;
+}
+$('pdf').addEventListener('click',async function(){
+  if(!current)return;var btn=this;btn.disabled=true;status('PDF készítése…');
+  try{
+    await loadJsPDF();
+    var cv=await makePdfCanvas(current);
+    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    doc.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297);
+    doc.save((slug(current.name)||'palya')+'.pdf');
+    status('');
+  }catch(e){status('A PDF most nem készült el. Próbáld újra, vagy nyomtasd ki az oldalt a böngésző Nyomtatás menüjével.',true)}
+  finally{btn.disabled=false}
+});
+window.addEventListener('beforeprint',function(){map.invalidateSize();if(current)map.fitBounds(L.latLngBounds([current.S].concat(current.ctrls.map(function(c){return c.p}),[current.F])),{padding:[30,30],animate:false})});
+window.addEventListener('afterprint',function(){map.invalidateSize()});
+window.__vg={makeXML:function(){return current&&makeXML(current)},setStart:setStart};
+})();
+</script>
+</body>
+</html>
