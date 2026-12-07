@@ -500,12 +500,45 @@ function loadJsPDF(){
     sc.onload=ok;sc.onerror=function(){jspdfP=null;bad(new Error('jspdf'))};document.head.appendChild(sc)});
   return jspdfP;
 }
+// Vektoros térkép (MapLibre + OpenFreeMap): bármilyen felbontásban éles, nem nagyított csempekép.
+var mlP=null,PDF_K=2; // PDF_K: a vászon felbontás-szorzója (2 = 300 dpi)
+function loadMapLibre(){
+  if(window.maplibregl)return Promise.resolve();
+  if(!mlP)mlP=new Promise(function(ok,bad){var sc=document.createElement('script');
+    sc.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    sc.integrity='sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj';sc.crossOrigin='anonymous';
+    sc.onload=ok;sc.onerror=function(){mlP=null;bad(new Error('maplibre'))};document.head.appendChild(sc)});
+  return mlP;
+}
+async function vectorMap(cx,cy,span,w,h){
+  await loadMapLibre();
+  var div=document.createElement('div');
+  div.style.cssText='position:fixed;left:-10000px;top:0;width:'+w+'px;height:'+h+'px';
+  document.body.appendChild(div);
+  var map=null;
+  try{
+    var style=await fetchT('https://tiles.openfreemap.org/styles/liberty',15000,'json');
+    // 3D épületek helyett lapos épületek minden nagyításon (papíron a 3D árnyék zavaros)
+    style.layers=style.layers.filter(function(l){if(l.id==='building')delete l.maxzoom;return l.type!=='fill-extrusion'});
+    map=new maplibregl.Map({container:div,style:style,
+      center:[cx*360-180,180/Math.PI*Math.atan(Math.sinh(Math.PI*(1-2*cy)))],zoom:Math.log2(1/(span*512)),
+      interactive:false,attributionControl:false,pixelRatio:PDF_K,preserveDrawingBuffer:true,fadeDuration:0});
+    await new Promise(function(ok,bad){
+      var to=setTimeout(function(){bad(new Error('timeout'))},25000);
+      map.once('idle',function(){clearTimeout(to);ok()});
+    });
+    var out=document.createElement('canvas'),src=map.getCanvas();
+    out.width=src.width;out.height=src.height;out.getContext('2d').drawImage(src,0,0);
+    return out;
+  }finally{if(map)map.remove();div.remove()}
+}
 function wx(lon){return (lon+180)/360}
 function wy(lat){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2}
 function loadImg(src){return new Promise(function(ok){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
 async function makePdfCanvas(c){
-  var W=1240,H=1754,M=70,cv=document.createElement('canvas');cv.width=W;cv.height=H;
-  var g=cv.getContext('2d'),FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+  var W=1240,H=1754,M=70,cv=document.createElement('canvas');cv.width=W*PDF_K;cv.height=H*PDF_K;
+  var g=cv.getContext('2d');g.scale(PDF_K,PDF_K);g.imageSmoothingQuality='high';
+  var FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
   g.fillStyle='#fff';g.fillRect(0,0,W,H);
   var total=c.legs.reduce(function(a,b){return a+b},0);
   g.fillStyle='#17522F';g.font='700 40px '+FONT;g.fillText(c.name,M,M+34);
@@ -520,12 +553,15 @@ async function makePdfCanvas(c){
   var px=function(p){return[mx+mw/2+(wx(p[1])-cx)*n*256*s,my+mh/2+(wy(p[0])-cy)*n*256*s]};
   g.save();g.beginPath();g.rect(mx,my,mw,mh);g.clip();
   var tx0=Math.floor((cx-mw/2/(256*s*n))*n),tx1=Math.floor((cx+mw/2/(256*s*n))*n),ty0=Math.floor((cy-mh/2/(256*s*n))*n),ty1=Math.floor((cy+mh/2/(256*s*n))*n);
+  var vimg=null;
+  try{vimg=await vectorMap(cx,cy,span,mw,mh)}catch(e){vimg=null} // ha nem megy (pl. nincs WebGL): csempeképek
   var jobs=[];
-  for(var tx=tx0;tx<=tx1;tx++)for(var ty=ty0;ty<=ty1;ty++)(function(tx,ty){
+  if(!vimg)for(var tx=tx0;tx<=tx1;tx++)for(var ty=ty0;ty<=ty1;ty++)(function(tx,ty){
     jobs.push(loadImg('https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png').then(function(im){return{tx:tx,ty:ty,im:im}}));
   })(tx,ty);
   var tiles=await Promise.all(jobs),missing=tiles.some(function(t){return!t.im});
-  if(missing&&cache){ // tartalék: a letöltött utcavonalak szürkén
+  if(vimg)g.drawImage(vimg,mx,my,mw,mh);
+  else if(missing&&cache){ // tartalék: a letöltött utcavonalak szürkén
     g.strokeStyle='#bbb';g.lineCap='round';
     cache.ways.forEach(function(w){g.lineWidth=w.tags.highway==='service'?2:5;g.beginPath();w.nodes.forEach(function(id,i){var q=px(cache.nodes.get(id));if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1])});g.stroke()});
   }else tiles.forEach(function(t){
@@ -558,7 +594,7 @@ async function makePdfCanvas(c){
     var name=r[1];while(g.measureText(name).width>colW-150&&name.length>4)name=name.slice(0,-2);if(name!==r[1])name=name.replace(/.$/,'…');
     g.fillText(name,x+70,y);g.textAlign='right';g.fillText(r[2],x+colW-20,y);g.textAlign='left'});
   g.fillStyle='#666';g.font='400 20px '+FONT;
-  g.fillText('Térkép: © OpenStreetMap közreműködők · VirtuO tesztpálya – virtuo.run',M,H-30);
+  g.fillText('Térkép: '+(vimg?'© OpenFreeMap © OpenMapTiles ':'')+'© OpenStreetMap közreműködők · VirtuO tesztpálya – virtuo.run',M,H-30);
   return cv;
 }
 $('pdf').addEventListener('click',async function(){
