@@ -63,7 +63,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <button type="button" id="geo">Helyzetem</button>
 </div>
 <div class="row">
-<label>Pályahossz (km, légvonalban)
+<label>Pályahossz (km, ösvényen)
 <input id="len" type="number" min="0.5" max="10" step="0.1" value="2"></label>
 <label>Pontok száma
 <input id="cnt" type="number" min="3" max="25" step="1" value="10"></label>
@@ -313,7 +313,7 @@ function findJunctions(nodes,ways,inner){
     var ks=Array.from(kinds.get(id));
     if(!ks.some(function(k){return k!=='út'}))return;
     ks.sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
-    out.push({p:nodes.get(id),name:(ks.length>1?ks.join(' / '):ks[0])+' elágazás'});
+    out.push({id:id,p:nodes.get(id),name:(ks.length>1?ks.join(' / '):ks[0])+' elágazás'});
   });
   return out;
 }
@@ -375,42 +375,156 @@ function candidates(ctx,rmax){
   });
   return C;
 }
-async function build(ctx,len,n,seed){
-  var L0=len*1000,base=L0/4+20,C=null,r=null;
-  var few='Itt nem találtam elég ösvény-elágazást; próbálj kisebb pontszámot vagy rövidebb pályát.';
-  // Hosszú pályán a nagy körből véletlenül választott pontok túl hosszú pályát adnak,
-  // ezért kisebb körrel is próbálkozunk (és nagyobbal, ha kevés a sarok).
-  var fs=[1,0.75,1.3,0.55,0.4],Bm=ctx.Bm;
-  function crosses(p,q){var a=ctx.toXY(p),b=ctx.toXY(q);
-    function o(ax,ay,bx,by,cx,cy){return(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)}
-    for(var s=0;s<Bm.length;s+=4){var cx=Bm[s],cy=Bm[s+1],dx=Bm[s+2],dy=Bm[s+3];
-      if(Math.max(cx,dx)<Math.min(a[0],b[0])||Math.min(cx,dx)>Math.max(a[0],b[0])||Math.max(cy,dy)<Math.min(a[1],b[1])||Math.min(cy,dy)>Math.max(a[1],b[1]))continue;
-      if((o(cx,cy,dx,dy,a[0],a[1])>0)!==(o(cx,cy,dx,dy,b[0],b[1])>0)&&(o(a[0],a[1],b[0],b[1],cx,cy)>0)!==(o(a[0],a[1],b[0],b[1],dx,dy)>0))return true}
-    return false}
-  function search(C){
-    var pts=[ctx.S,ctx.F].concat(C.map(function(c){return c.p})),XY=[];
-    pts.forEach(function(p){var q=ctx.toXY(p);XY.push(q[0],q[1])});
-    return runSearch({S:ctx.S,F:ctx.F,C:C.map(function(c){return c.p}),n:n,L:L0,seed:seed,B:Bm,XY:XY});
+/* ---------- Útvonal ösvényeken ----------
+   A pálya egy ösvényeken futó kör (rajt → 2–3 fordulópont → cél), ennek a hossza a kért táv.
+   A pontok ezen a körön, elágazásokon vannak, nagyjából egyenletesen. Az útvonal NEM jelenik meg sehol,
+   csak azt biztosítja, hogy a pálya ösvényeken végigfutható legyen. */
+function rngM(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function buildGraph(data){
+  if(data.graph)return data.graph;
+  var nodes=data.nodes,lat0=data.lat,lon0=data.lon,kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;
+  function xy(p){return[(p[1]-lon0)*kx,(p[0]-lat0)*ky]}
+  // forgalmas utak rácsban (50 m-es cellák)
+  var G=50,bg=new Map(),B=data.busy,BS=[];
+  for(var q=0;q<B.length;q+=4){
+    var a=xy([B[q],B[q+1]]),b=xy([B[q+2],B[q+3]]),si=BS.length;BS.push([a[0],a[1],b[0],b[1]]);
+    var x0=Math.floor((Math.min(a[0],b[0])-20)/G),x1=Math.floor((Math.max(a[0],b[0])+20)/G),y0=Math.floor((Math.min(a[1],b[1])-20)/G),y1=Math.floor((Math.max(a[1],b[1])+20)/G);
+    if((x1-x0+1)*(y1-y0+1)>2500)continue;
+    for(var gx=x0;gx<=x1;gx++)for(var gy=y0;gy<=y1;gy++){var k=gx+':'+gy,l=bg.get(k);if(!l){l=[];bg.set(k,l)}l.push(si)}
   }
-  // 1. kör: csak olyan pontok, amelyek a rajttal egy oldalon vannak (a rajtból odáig nem kell forgalmas utat keresztezni)
-  // 2. kör: minden pont, de a kevesebb átkelés az erősebb szempont
-  for(var pass=0;pass<2&&!(r&&r.ok&&r.cr===0);pass++){
-    for(var i=0;i<fs.length;i++){
-      C=candidates(ctx,base*fs[i]);
-      if(pass===0)C=C.filter(function(c){return!crosses(ctx.S,c.p)});
-      if(C.length<n)continue;
-      var rr=await search(C);
-      if(rr.ok&&(!r||!r.ok||rr.cr<r.cr)){r=rr;r.C=C}
-      if(rr.ok&&rr.cr===0)break;
+  var vbC=new Map();
+  function vb(id){ // a pont 15 m-en belül van forgalmas úthoz
+    if(vbC.has(id))return vbC.get(id);
+    var P=xy(nodes.get(id)),l=bg.get(Math.floor(P[0]/G)+':'+Math.floor(P[1]/G)),r=false;
+    if(l)for(var i=0;i<l.length&&!r;i++){var S=BS[l[i]],dx=S[2]-S[0],dy=S[3]-S[1],L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,((P[0]-S[0])*dx+(P[1]-S[1])*dy)/L2)):0,ex=S[0]+u*dx-P[0],ey=S[1]+u*dy-P[1];if(ex*ex+ey*ey<225)r=true}
+    vbC.set(id,r);return r;
+  }
+  // csúcs-szintű szomszédság (ismétlődő szakaszok egyszer)
+  var adj=new Map(),seen=new Set();
+  function addE(a,b,len,cls){var l=adj.get(a);if(!l){l=[];adj.set(a,l)}l.push({to:b,len:len,cls:cls})}
+  data.ways.forEach(function(w){
+    for(var k=0;k<w.nodes.length-1;k++){
+      var a=w.nodes[k],b=w.nodes[k+1];if(a===b)continue;
+      var key=a<b?a+'|'+b:b+'|'+a;if(seen.has(key))continue;seen.add(key);
+      var len=dist(nodes.get(a),nodes.get(b));addE(a,b,len,w.tags.highway);addE(b,a,len,w.tags.highway);
     }
+  });
+  // tömörítés: kulcspont = elágazás vagy zsákutca-vég; köztük egy él
+  function isKey(id){var l=adj.get(id);return!l||l.length!==2}
+  var E=[],K=new Map(),done=new Set();
+  adj.forEach(function(l,id){
+    if(!isKey(id))return;
+    l.forEach(function(e0){
+      var prev=id,cur=e0.to,len=e0.len,busy=!!BUSY[e0.cls]||vb(id)||vb(cur),soft=(e0.cls==='path'||e0.cls==='track')?0:e0.len,guard=0;
+      var sk=id+'>'+cur;if(done.has(sk))return;
+      while(!isKey(cur)&&guard++<100000){
+        var nl=adj.get(cur),nx=nl[0].to===prev?nl[1]:nl[0];
+        busy=busy||!!BUSY[nx.cls]||vb(nx.to);if(nx.cls!=='path'&&nx.cls!=='track')soft+=nx.len;
+        len+=nx.len;prev=cur;cur=nx.to;
+      }
+      done.add(cur+'>'+prev);done.add(sk);
+      if(cur===id&&len<1)return;
+      // súly: forgalmas út nagyon drága, aszfaltos kisút kicsit drágább, mint az ösvény
+      var w=len+soft*0.3+(busy?len*8+400:0),ei=E.length;
+      E.push({a:id,b:cur,len:len,w:w,busy:busy});
+      [id,cur].forEach(function(v){var l=K.get(v);if(!l){l=[];K.set(v,l)}l.push(ei)});
+    });
+  });
+  var keys=[];K.forEach(function(l,id){keys.push({id:id,p:nodes.get(id)})});
+  data.graph={E:E,K:K,keys:keys};
+  return data.graph;
+}
+// Dijkstra a kulcspontok gráfján; pen: élenkénti szorzó (már használt szakaszok drágábbak)
+function dijkstra(g,src,dst,pen){
+  var D=new Map(),P=new Map(),done=new Set(),h=[[0,src]];D.set(src,0);
+  function push(x){h.push(x);var i=h.length-1;while(i){var p=(i-1)>>1;if(h[p][0]<=h[i][0])break;var t=h[p];h[p]=h[i];h[i]=t;i=p}}
+  function pop(){var top=h[0],l=h.pop();if(h.length){h[0]=l;var i=0;for(;;){var a=2*i+1,b=a+1,m=i;if(a<h.length&&h[a][0]<h[m][0])m=a;if(b<h.length&&h[b][0]<h[m][0])m=b;if(m===i)break;var t=h[m];h[m]=h[i];h[i]=t;i=m}}return top}
+  while(h.length){
+    var t=pop(),d=t[0],v=t[1];if(done.has(v))continue;done.add(v);
+    if(v===dst)break;
+    (g.K.get(v)||[]).forEach(function(ei){var e=g.E[ei],u=e.a===v?e.b:e.a,nd=d+e.w*(pen&&pen.has(ei)?pen.get(ei):1);
+      if(!D.has(u)||nd<D.get(u)){D.set(u,nd);P.set(u,ei);push([nd,u])}});
   }
-  if(r&&r.ok){C=r.C;ctx.cr=r.cr}
-  if(!r||!r.ok)throw userErr(few);
-  return r.order.map(function(i){return C[i]});
+  return{D:D,P:P,done:done};
+}
+function pathTo(g,r,src,dst){ // élek sorrendben src → dst
+  if(!r.D.has(dst))return null;var out=[],v=dst,guard=0;
+  while(v!==src&&guard++<1e6){var ei=r.P.get(v),e=g.E[ei];out.push(ei);v=e.a===v?e.b:e.a}
+  return out.reverse();
+}
+async function build(ctx,len,n,seed,data){
+  var few='Itt nem találtam elég ösvény-elágazást ehhez a pályához; próbálj kisebb pontszámot vagy rövidebb pályát, vagy válassz másik rajtot.';
+  var g=buildGraph(data),L0=len*1000,rand=rngM(seed*7919+1);
+  function nearestKey(p,set){var b=null,bd=1e9;g.keys.forEach(function(k){if(set&&!set.has(k.id))return;var d=dist(p,k.p);if(d<bd){bd=d;b=k}});return b}
+  var s0=nearestKey(ctx.P);if(!s0||dist(s0.p,ctx.P)>400)throw userErr('A rajt közelében nincs ösvény-elágazás. Válassz másik rajtot.');
+  var reach=dijkstra(g,s0.id,null,null).done;
+  var f0=nearestKey(ctx.F,reach);
+  var cand=new Map();ctx.corners.forEach(function(c){cand.set(c.id,c)});
+  var reachKeys=new Set();reach.forEach(function(id){reachKeys.add(id)});
+  var kxx=111320*Math.cos(ctx.S[0]*Math.PI/180),kyy=110540;
+  function offset(p,ang,d){return[p[0]+Math.sin(ang)*d/kyy,p[1]+Math.cos(ang)*d/kxx]}
+  function route(wps){ // kulcspontok sorozatán át, a már használt szakaszok drágábbak
+    var pen=new Map(),edges=[];
+    for(var i=0;i<wps.length-1;i++){
+      var r=dijkstra(g,wps[i],wps[i+1],pen),pe=pathTo(g,r,wps[i],wps[i+1]);if(!pe)return null;
+      pe.forEach(function(ei){edges.push(ei);pen.set(ei,(pen.get(ei)||1)*5)});
+    }
+    return edges;
+  }
+  function place(edges,wps){ // pontok az útvonal elágazásain
+    var seq=[],cum=0,v=wps[0],tot=0,reuse=0,cnt=new Map(),busyRuns=0,inBusy=false;
+    edges.forEach(function(ei){var e=g.E[ei];tot+=e.len;cnt.set(ei,(cnt.get(ei)||0)+1);if(cnt.get(ei)>1)reuse+=e.len;
+      if(e.busy&&!inBusy)busyRuns++;inBusy=e.busy;});
+    edges.forEach(function(ei){var e=g.E[ei];cum+=e.len;v=e.a===v?e.b:e.a;seq.push({id:v,cum:cum})});
+    var Ltot=cum+dist(ctx.S,s0.p)+dist(f0.p,ctx.F),gap=cum/(n+1),picked=[],used=new Set(),last=0;
+    for(var i=1;i<=n;i++){
+      var target=i*gap,best=null;
+      seq.forEach(function(q){
+        if(q.cum<=last+Math.min(80,gap*0.5)||q.cum>cum-60||used.has(q.id)||!cand.has(q.id))return;
+        var c=cand.get(q.id);if(dist(c.p,ctx.S)<70||dist(c.p,ctx.F)<70)return;
+        for(var j=0;j<picked.length;j++)if(dist(picked[j].c.p,c.p)<60)return;
+        var sc=Math.abs(q.cum-target);if(!best||sc<best.sc)best={sc:sc,q:q,c:c};
+      });
+      if(!best)return null;
+      picked.push({c:best.c,cum:best.q.cum});used.add(best.q.id);last=best.q.cum;
+    }
+    var legs=[],pc=0;
+    picked.forEach(function(x,i){legs.push(Math.round(x.cum-pc+(i?0:dist(ctx.S,s0.p))));pc=x.cum});
+    legs.push(Math.round(cum-pc+dist(f0.p,ctx.F)));
+    return{ctrls:picked.map(function(x){return x.c}),legs:legs,tot:Ltot,reuse:reuse/Math.max(1,tot),busy:busyRuns};
+  }
+  var best=null,t0=Date.now(),att=0;
+  while(att<60&&Date.now()-t0<3500){
+    att++;
+    var k=rand()<0.5?2:3,th=rand()*2*Math.PI,side=L0/((k+1)*1.3),res=null;
+    for(var it=0;it<4;it++){
+      var tg=k===2?[offset(ctx.S,th,side),offset(ctx.S,th+Math.PI/3,side)]
+                  :[offset(ctx.S,th,side),offset(ctx.S,th+Math.PI/4,side*Math.SQRT2),offset(ctx.S,th+Math.PI/2,side)];
+      var wps=[s0.id];tg.forEach(function(p){var kk=nearestKey(p,reachKeys);if(kk&&wps.indexOf(kk.id)<0)wps.push(kk.id)});wps.push(f0.id);
+      if(wps.length<3)break;
+      var edges=route(wps);if(!edges)break;
+      res=place(edges,wps);
+      var tot=0;edges.forEach(function(ei){tot+=g.E[ei].len});tot=Math.max(tot,1);
+      if(Math.abs(tot-L0)/L0<0.07)break;
+      side*=Math.max(0.5,Math.min(2,L0/tot));
+      if(it<3)res=null; // a következő körben pontosabb méret
+      await new Promise(function(r){setTimeout(r,0)});
+    }
+    if(!res)continue;
+    var lenErr=Math.abs(res.tot-L0)/L0;if(lenErr>0.2)continue;
+    // egyenletes szakaszok: a leghosszabb ne legyen sokkal hosszabb az átlagnál
+    var avg=res.tot/(n+1),mx=Math.max.apply(0,res.legs);
+    var score=lenErr*3+res.reuse*2+res.busy*0.6+Math.max(0,mx/avg-2)*0.4;
+    if(!best||score<best.score){best=res;best.score=score}
+    if(best.score<0.15&&att>=8)break;
+  }
+  if(!best)throw userErr(few);
+  ctx.legs=best.legs;ctx.cr=best.busy;
+  return best.ctrls;
 }
 
 /* ---------- Térkép ---------- */
-var map=L.map('map',{scrollWheelZoom:false}).setView([47.5,19.05],7);
+var map=L.map('map',{scrollWheelZoom:true}).setView([47.5,19.05],7);
 // Alaptérkép: OpenFreeMap vektoros térkép (ösvényekkel). Ha nem tölthető be, OpenStreetMap csempék.
 var OSMATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> közreműködők';
 setTimeout(async function(){ // a szkript végén fut, amikor a lenti segédfüggvények már beálltak
@@ -511,7 +625,7 @@ function fillResult(){
     row(last?'Cél':String(i+1),last?c.streetName:c.ctrls[i].name,l,cum);
   });
   c.total=cum;
-  $('summary').innerHTML='<strong>'+esc(c.name)+'</strong> – összhossz: <strong>'+cum+' m</strong> ('+c.ctrls.length+' pont)'+(c.cr?' – <span style="color:#B3261E">figyelem: '+c.cr+' helyen forgalmas utat vagy vasutat keresztez</span>':'');
+  $('summary').innerHTML='<strong>'+esc(c.name)+'</strong> – összhossz: <strong>'+cum+' m</strong> ('+c.ctrls.length+' pont)'+(c.cr?' – <span style="color:#B3261E">figyelem: az útvonal '+c.cr+' helyen forgalmas utat vagy vasutat érint</span>':'');
   $('printname').textContent=c.name+' – '+cum+' m';
   $('result').style.display='block';
 }
@@ -555,10 +669,10 @@ async function generate(newSeed){
     var ctx=prepare(data,start);
     status('Pálya keresése…');
     if(newSeed)seed++;    await new Promise(function(r){setTimeout(r,20)});
-    var ctrls=await build(ctx,len,n,seed);
+    var ctrls=await build(ctx,len,n,seed,data);
     if(data.place===undefined)data.place=await getPlace(start[0],start[1]);
     var seq=[ctx.S].concat(ctrls.map(function(c){return c.p}),[ctx.F]),legs=[];
-    for(var i=0;i<seq.length-1;i++)legs.push(Math.round(dist(seq[i],seq[i+1])));
+    if(ctx.legs)legs=ctx.legs; else for(var i=0;i<seq.length-1;i++)legs.push(Math.round(dist(seq[i],seq[i+1])));
     current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:ctx.streetName,name:courseName(data.place),cr:ctx.cr||0};
     fillResult();drawCourse();
     var bnds=L.latLngBounds(seq);map.fitBounds(bnds,{padding:[30,30]});
@@ -700,7 +814,7 @@ async function makePdfCanvas(c){
   var bar=mpp>2?500:200,bl=bar/mpp;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(mx+10,my+mh-52,bl+120,42);
   g.fillStyle='#000';g.fillRect(mx+20,my+mh-26,bl,6);g.font='400 22px '+FONT;g.fillText(bar+' m',mx+30+bl,my+mh-17);
   g.fillStyle='#333';g.font='400 26px '+FONT;
-  g.fillText(c.ctrls.length+' pont · '+total.toLocaleString('hu-HU')+' m légvonalban · kb. 1:'+den.toLocaleString('hu-HU'),M,M+70-14);
+  g.fillText(c.ctrls.length+' pont · '+total.toLocaleString('hu-HU')+' m ösvényen · kb. 1:'+den.toLocaleString('hu-HU'),M,M+70-14);
   // pontlista két oszlopban
   var rows=[['Rajt',c.streetName||'',''],].concat(c.ctrls.map(function(k,i){return[String(i+1),k.name,c.legs[i]+' m']}),[['Cél',c.streetName||'',c.legs[c.legs.length-1]+' m']]);
   var half=Math.ceil(rows.length/2),colW=(W-2*M)/2,ty=my+mh+44,lh=Math.min(36,(H-70-ty)/half);

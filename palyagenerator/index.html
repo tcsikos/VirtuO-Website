@@ -323,7 +323,7 @@ async function build(ctx,len,n,seed){
 }
 
 /* ---------- Térkép ---------- */
-var map=L.map('map',{scrollWheelZoom:false}).setView([47.5,19.05],7);
+var map=L.map('map',{scrollWheelZoom:true}).setView([47.5,19.05],7);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> közreműködők'}).addTo(map);
 var startMarker=null,courseLayer=L.layerGroup().addTo(map),current=null;
 function fmtCoord(ll){return ll[0].toFixed(6)+', '+ll[1].toFixed(6)}
