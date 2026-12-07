@@ -63,7 +63,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </div>
 <div class="row">
 <label>Pályahossz (km, légvonalban)
-<input id="len" type="number" min="0.5" max="6" step="0.1" value="2"></label>
+<input id="len" type="number" min="0.5" max="10" step="0.1" value="2"></label>
 <label>Pontok száma
 <input id="cnt" type="number" min="3" max="25" step="1" value="10"></label>
 <button type="button" class="primary" id="make">Pálya készítése</button>
@@ -307,16 +307,18 @@ function candidates(ctx,rmax){
   return C;
 }
 async function build(ctx,len,n,seed){
-  var L0=len*1000,C=candidates(ctx,L0/4+20);
+  var L0=len*1000,base=L0/4+20,C=null,r=null;
   var few='Itt nem találtam elég utcasarkot; próbálj kisebb pontszámot vagy rövidebb pályát.';
-  var r=null;
-  if(C.length>=n)r=await runSearch({S:ctx.S,F:ctx.F,C:C.map(function(c){return c.p}),n:n,L:L0,seed:seed});
-  if(!r||!r.ok){
-    C=candidates(ctx,(L0/4+20)*1.3);
-    if(C.length<n)throw userErr(few);
+  // Hosszú pályán a nagy körből véletlenül választott pontok túl hosszú pályát adnak,
+  // ezért kisebb körrel is próbálkozunk (és nagyobbal, ha kevés a sarok).
+  var fs=[1,0.75,1.3,0.55,0.4];
+  for(var i=0;i<fs.length;i++){
+    C=candidates(ctx,base*fs[i]);
+    if(C.length<n)continue;
     r=await runSearch({S:ctx.S,F:ctx.F,C:C.map(function(c){return c.p}),n:n,L:L0,seed:seed});
-    if(!r.ok)throw userErr(few);
+    if(r.ok)break;
   }
+  if(!r||!r.ok)throw userErr(few);
   return r.order.map(function(i){return C[i]});
 }
 
@@ -443,7 +445,7 @@ async function generate(newSeed){
   if(busy)return;
   if(!start){status('Előbb válaszd ki a rajtot a térképen.',true);return}
   var len=parseFloat($('len').value),n=parseInt($('cnt').value,10);
-  if(!(len>=0.5&&len<=6)){status('A pályahossz 0,5 és 6 km között legyen.',true);return}
+  if(!(len>=0.5&&len<=10)){status('A pályahossz 0,5 és 10 km között legyen.',true);return}
   if(!(n>=3&&n<=25)){status('A pontszám 3 és 25 között legyen.',true);return}
   busy=true;$('make').disabled=$('again').disabled=true;
   try{
