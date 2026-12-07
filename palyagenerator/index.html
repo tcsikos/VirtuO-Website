@@ -73,11 +73,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <section id="result">
 <h2 id="printname"></h2>
 <div class="row actions noprint">
+<button type="button" id="pdf">Térkép letöltése (.pdf)</button>
 <button type="button" class="primary" id="share">Megnyitás a VirtuO-ban</button>
 <button type="button" id="dl">Letöltés (.xml)</button>
-<button type="button" id="pdf">Térkép letöltése (.pdf)</button>
 <button type="button" id="again">Új változat</button>
-<button type="button" class="sec" id="print">Nyomtatás</button>
 </div>
 <p class="note noprint" id="linkhint" style="display:none">Ha a „Megnyitás a VirtuO-ban” nem nyitja meg az appot, frissítsd a VirtuO-t, vagy használd a Letöltés (.xml) gombot.</p>
 <p id="summary"><strong></strong></p>
@@ -88,7 +87,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </section>
 <div class="help noprint">
 <p class="note">A környék utcáit az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék, nem a pontos rajt kell. A település nevéhez az OpenStreetMap Nominatim szolgáltatása megkapja a rajt koordinátáját. Mást nem küldünk el.</p>
-<p class="note"><strong>Futáshoz nyomtasd ki a térképet (Nyomtatás, vagy Térkép letöltése PDF-ben), és vidd magaddal – futás közben a telefonos térkép nem praktikus.</strong></p>
+<p class="note"><strong>Futáshoz nyomtasd ki a térképet (Térkép letöltése PDF-ben, majd nyomtatás), és vidd magaddal – futás közben a telefonos térkép nem praktikus.</strong></p>
 <p class="note"><strong>Telefonon:</strong> Megnyitás a VirtuO-ban → a VirtuO megnyílik, és felajánlja a pálya importálását (VirtuO 1.0 (9)-től). Vagy: Letöltés (.xml), utána VirtuO → Pályák → + → Fájl import.</p>
 </div>
 </main>
@@ -569,10 +568,9 @@ $('pdf').addEventListener('click',async function(){
     doc.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297);
     doc.save((slug(current.name)||'palya')+'.pdf');
     status('');
-  }catch(e){status('A PDF most nem készült el. Próbáld újra, vagy használd a Nyomtatás gombot.',true)}
+  }catch(e){status('A PDF most nem készült el. Próbáld újra, vagy nyomtasd ki az oldalt a böngésző Nyomtatás menüjével.',true)}
   finally{btn.disabled=false}
 });
-$('print').addEventListener('click',function(){window.print()});
 window.addEventListener('beforeprint',function(){map.invalidateSize();if(current)map.fitBounds(L.latLngBounds([current.S].concat(current.ctrls.map(function(c){return c.p}),[current.F])),{padding:[30,30],animate:false})});
 window.addEventListener('afterprint',function(){map.invalidateSize()});
 window.__vg={makeXML:function(){return current&&makeXML(current)},setStart:setStart};
