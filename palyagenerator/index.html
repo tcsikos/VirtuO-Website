@@ -520,6 +520,26 @@ async function vectorMap(cx,cy,span,w,h){
     var style=await fetchT('https://tiles.openfreemap.org/styles/liberty',15000,'json');
     // 3D épületek helyett lapos épületek minden nagyításon (papíron a 3D árnyék zavaros)
     style.layers=style.layers.filter(function(l){if(l.id==='building')delete l.maxzoom;return l.type!=='fill-extrusion'});
+    // Nyomtatásbarát színek: a képernyőre szánt stílus papíron túl halvány (háztömbök, utcaszegélyek, feliratok).
+    var PRINT={
+      // nyitott területek sötétebbek, hogy a fehér utcák kiváljanak
+      'background':{'background-color':'#d3cdc3'},
+      'building':{'fill-color':'hsl(30,5%,60%)','fill-outline-color':'hsl(30,5%,36%)'},
+      'landuse_residential':{'fill-color':'hsl(35,12%,79%)','fill-opacity':1},
+      'road_minor_casing':{'line-color':'#6e6a65'},
+      'road_service_track_casing':{'line-color':'#8a857f'},
+      'road_secondary_tertiary_casing':{'line-color':'#a8642a'},
+      'road_trunk_primary_casing':{'line-color':'#a8642a'},
+      'road_motorway_casing':{'line-color':'#a8642a'},
+      'road_link_casing':{'line-color':'#a8642a'},
+      'road_path_pedestrian':{'line-color':'#555'},
+      'road_major_rail':{'line-color':'#666'},'road_major_rail_hatching':{'line-color':'#666'},
+      'road_transit_rail':{'line-color':'#777'},'road_transit_rail_hatching':{'line-color':'#777'},
+      'highway-name-minor':{'text-color':'#1e1e1e','text-halo-color':'#fff','text-halo-width':1.6,'text-halo-blur':0},
+      'highway-name-major':{'text-color':'#1e1e1e','text-halo-color':'#fff','text-halo-width':1.6,'text-halo-blur':0},
+      'highway-name-path':{'text-color':'#4a3b2c','text-halo-color':'#fff','text-halo-width':1.4}
+    };
+    style.layers.forEach(function(l){var p=PRINT[l.id];if(p){l.paint=l.paint||{};for(var k in p)l.paint[k]=p[k]}});
     map=new maplibregl.Map({container:div,style:style,
       center:[cx*360-180,180/Math.PI*Math.atan(Math.sinh(Math.PI*(1-2*cy)))],zoom:Math.log2(1/(span*512)),
       interactive:false,attributionControl:false,pixelRatio:PDF_K,preserveDrawingBuffer:true,fadeDuration:0});
