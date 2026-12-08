@@ -625,7 +625,7 @@ function fillResult(){
     row(last?'Cél':String(i+1),last?c.streetName:c.ctrls[i].name,l,cum);
   });
   c.total=cum;
-  $('summary').innerHTML='<strong>'+esc(c.name)+'</strong> – összhossz: <strong>'+cum+' m</strong> ('+c.ctrls.length+' pont)'+(c.cr?' – <span style="color:#B3261E">figyelem: az útvonal '+c.cr+' helyen forgalmas utat vagy vasutat érint</span>':'');
+  $('summary').innerHTML='<strong>'+esc(c.name)+'</strong> – összhossz: <strong>'+cum+' m</strong> ösvényen, légvonalban '+c.airTotal+' m ('+c.ctrls.length+' pont)'+(c.cr?' – <span style="color:#B3261E">figyelem: az útvonal '+c.cr+' helyen forgalmas utat vagy vasutat érint</span>':'');
   $('printname').textContent=c.name+' – '+cum+' m';
   $('result').style.display='block';
 }
@@ -638,9 +638,9 @@ function makeXML(c){
   x+='    <Control type="Start">\n      <Id>STA1</Id>\n      '+pos(c.S)+'\n    </Control>\n';
   c.ctrls.forEach(function(k,i){x+='    <Control type="Control">\n      <Id>'+(31+i)+'</Id>\n      '+pos(k.p)+'\n    </Control>\n'});
   x+='    <Control type="Finish">\n      <Id>FIN1</Id>\n      '+pos(c.F)+'\n    </Control>\n';
-  x+='    <Course>\n      <Name>'+esc(c.name)+'</Name>\n      <Length>'+c.total+'</Length>\n      <CourseControl type="Start">\n        <Control>STA1</Control>\n      </CourseControl>\n';
-  c.ctrls.forEach(function(k,i){x+='      <CourseControl type="Control">\n        <Control>'+(31+i)+'</Control>\n        <LegLength>'+c.legs[i]+'</LegLength>\n      </CourseControl>\n'});
-  x+='      <CourseControl type="Finish">\n        <Control>FIN1</Control>\n        <LegLength>'+c.legs[c.legs.length-1]+'</LegLength>\n      </CourseControl>\n    </Course>\n  </RaceCourseData>\n</CourseData>\n';
+  x+='    <Course>\n      <Name>'+esc(c.name)+'</Name>\n      <Length>'+c.airTotal+'</Length>\n      <CourseControl type="Start">\n        <Control>STA1</Control>\n      </CourseControl>\n';
+  c.ctrls.forEach(function(k,i){x+='      <CourseControl type="Control">\n        <Control>'+(31+i)+'</Control>\n        <LegLength>'+c.air[i]+'</LegLength>\n      </CourseControl>\n'});
+  x+='      <CourseControl type="Finish">\n        <Control>FIN1</Control>\n        <LegLength>'+c.air[c.air.length-1]+'</LegLength>\n      </CourseControl>\n    </Course>\n  </RaceCourseData>\n</CourseData>\n';
   return x;
 }
 function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[őŐ]/g,'o').replace(/[űŰ]/g,'u').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
@@ -672,8 +672,9 @@ async function generate(newSeed){
     var ctrls=await build(ctx,len,n,seed,data);
     if(data.place===undefined)data.place=await getPlace(start[0],start[1]);
     var seq=[ctx.S].concat(ctrls.map(function(c){return c.p}),[ctx.F]),legs=[];
-    if(ctx.legs)legs=ctx.legs; else for(var i=0;i<seq.length-1;i++)legs.push(Math.round(dist(seq[i],seq[i+1])));
-    current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:ctx.streetName,name:courseName(data.place),cr:ctx.cr||0};
+    var air=[];for(var i=0;i<seq.length-1;i++)air.push(Math.round(dist(seq[i],seq[i+1])));
+    legs=ctx.legs||air;
+    current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:ctx.streetName,name:courseName(data.place),cr:ctx.cr||0,air:air,airTotal:air.reduce(function(a,b){return a+b},0)};
     fillResult();drawCourse();
     var bnds=L.latLngBounds(seq);map.fitBounds(bnds,{padding:[30,30]});
     status('');
@@ -814,7 +815,7 @@ async function makePdfCanvas(c){
   var bar=mpp>2?500:200,bl=bar/mpp;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(mx+10,my+mh-52,bl+120,42);
   g.fillStyle='#000';g.fillRect(mx+20,my+mh-26,bl,6);g.font='400 22px '+FONT;g.fillText(bar+' m',mx+30+bl,my+mh-17);
   g.fillStyle='#333';g.font='400 26px '+FONT;
-  g.fillText(c.ctrls.length+' pont · '+total.toLocaleString('hu-HU')+' m ösvényen · kb. 1:'+den.toLocaleString('hu-HU'),M,M+70-14);
+  g.fillText(c.ctrls.length+' pont · '+total.toLocaleString('hu-HU')+' m ösvényen · '+c.airTotal.toLocaleString('hu-HU')+' m légvonalban · kb. 1:'+den.toLocaleString('hu-HU'),M,M+70-14);
   // pontlista két oszlopban
   var rows=[['Rajt',c.streetName||'',''],].concat(c.ctrls.map(function(k,i){return[String(i+1),k.name,c.legs[i]+' m']}),[['Cél',c.streetName||'',c.legs[c.legs.length-1]+' m']]);
   var half=Math.ceil(rows.length/2),colW=(W-2*M)/2,ty=my+mh+44,lh=Math.min(36,(H-70-ty)/half);
