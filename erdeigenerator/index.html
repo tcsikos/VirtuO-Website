@@ -53,9 +53,18 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <header class="noprint"><h1>VirtuO erdei pálya-generátor (próba)</h1></header>
 <main>
 <div class="noprint">
-<p class="note">Kattints a térképre a rajt helyéhez (vagy írd be a koordinátát). Az oldal erdei ösvények és földutak elágazásaira tett tájfutó pályát készít (a rajt is legyen ösvényen vagy úton), amit .xml fájlként letöltve a VirtuO appba importálhatsz.</p>
+<p class="note">Kattints a térképre a rajt helyéhez (vagy írd be a koordinátát). Ha akarod, a „Terület rajzolása” gombbal kijelölheted, hol legyen a pálya. Az oldal erdei ösvények és földutak elágazásaira tett tájfutó pályát készít (a rajt is legyen ösvényen vagy úton), amit .xml fájlként letöltve a VirtuO appba importálhatsz.</p>
 </div>
 <div id="map" role="application" aria-label="Térkép a rajt kiválasztásához"></div>
+<div class="noprint" id="arearowwrap">
+<div class="row" id="arearow">
+<button type="button" id="area">Terület rajzolása</button>
+<button type="button" class="primary" id="areaDone" hidden>Kész</button>
+<button type="button" id="areaUndo" hidden>Utolsó sarok törlése</button>
+<button type="button" id="areaClear" hidden>Terület törlése</button>
+</div>
+<p class="note" id="areahint">Nem kötelező: ha csak egy adott területen belül szeretnéd a pályát, rajzold körbe: koppints sorban a sarkaira, akárhányra.</p>
+</div>
 <div class="noprint" id="coordrow">
 <div class="row">
 <label>Rajt koordinátája
@@ -199,8 +208,8 @@ var EKEEP={path:1,track:1,service:1,minor:1,tertiary:1,secondary:1};
 // Forgalmas út vagy vasút: ezek mellé nem teszünk pontot, és lehetőleg nem vezet át rajtuk a pálya.
 // Híd és alagút nem számít (alatta / fölötte biztonságos az átjutás).
 var BUSY={motorway:1,trunk:1,primary:1,secondary:1,tertiary:1,rail:1};
-async function loadData(lat,lon,len){
-  var rad=Math.max(600,len/2+200);
+async function loadData(lat,lon,len,areaRad){
+  var rad=areaRad?Math.max(300,areaRad+150):Math.max(600,len/2+200);
   if(cache&&Math.abs(cache.lat-lat)<1e-7&&Math.abs(cache.lon-lon)<1e-7&&cache.radius>=rad)return cache;
   var b=bbox(lat,lon,rad);
   var x0=Math.floor(tileX(b[1])),x1=Math.floor(tileX(b[3])),y0=Math.floor(tileY(b[2])),y1=Math.floor(tileY(b[0]));
@@ -325,6 +334,33 @@ async function getPlace(lat,lon){
     var a=(await r.json()).address||{};
     return a.city||a.town||a.village||a.municipality||a.suburb||null;
   }catch(e){return null}
+}
+
+/* ---------- Kijelölt terület ---------- */
+// Pont a sokszögön belül? (sugárvetés; a terület kicsi, ezért a fok-koordináta elég pontos)
+function inPoly(p,poly){
+  var y=p[0],x=p[1],inside=false;
+  for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+    var yi=poly[i][0],xi=poly[i][1],yj=poly[j][0],xj=poly[j][1];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;
+  }
+  return inside;
+}
+// Csak a területen belüli ösvényszakaszok és elágazások maradnak meg.
+function clipToArea(data,poly){
+  var key=JSON.stringify(poly);
+  if(data.clip&&data.clip.key===key)return data.clip.data;
+  var ins=new Map();function ok(id){if(!ins.has(id))ins.set(id,inPoly(data.nodes.get(id),poly));return ins.get(id)}
+  var ways=[];
+  data.ways.forEach(function(w){
+    var run=[];
+    w.nodes.forEach(function(id){if(ok(id))run.push(id);else{if(run.length>=2)ways.push({tags:w.tags,nodes:run});run=[]}});
+    if(run.length>=2)ways.push({tags:w.tags,nodes:run});
+  });
+  var d={lat:data.lat,lon:data.lon,nodes:data.nodes,ways:ways,busy:data.busy,
+         junctions:data.junctions.filter(function(c){return inPoly(c.p,poly)})};
+  data.clip={key:key,data:d};
+  return d;
 }
 
 /* ---------- Pálya építése ---------- */
@@ -467,7 +503,7 @@ async function build(ctx,len,n,seed,data){
     var pen=new Map(),edges=[];
     for(var i=0;i<wps.length-1;i++){
       var r=dijkstra(g,wps[i],wps[i+1],pen),pe=pathTo(g,r,wps[i],wps[i+1]);if(!pe)return null;
-      pe.forEach(function(ei){edges.push(ei);pen.set(ei,(pen.get(ei)||1)*5)});
+      pe.forEach(function(ei){edges.push(ei);pen.set(ei,(pen.get(ei)||1)*2.5)});
     }
     return edges;
   }
@@ -479,12 +515,14 @@ async function build(ctx,len,n,seed,data){
     var Ltot=cum+dist(ctx.S,s0.p)+dist(f0.p,ctx.F),gap=cum/(n+1),picked=[],used=new Set(),last=0;
     for(var i=1;i<=n;i++){
       var target=i*gap,best=null;
+      // ha nincs jó elágazás, egy kicsit közelebbi pontokat is megengedünk (cikcakkos útvonalnál kell)
+      [60,40].forEach(function(sep){if(best)return;
       seq.forEach(function(q){
         if(q.cum<=last+Math.min(80,gap*0.5)||q.cum>cum-60||used.has(q.id)||!cand.has(q.id))return;
         var c=cand.get(q.id);if(dist(c.p,ctx.S)<70||dist(c.p,ctx.F)<70)return;
-        for(var j=0;j<picked.length;j++)if(dist(picked[j].c.p,c.p)<60)return;
+        for(var j=0;j<picked.length;j++)if(dist(picked[j].c.p,c.p)<sep)return;
         var sc=Math.abs(q.cum-target);if(!best||sc<best.sc)best={sc:sc,q:q,c:c};
-      });
+      });});
       if(!best)return null;
       picked.push({c:best.c,cum:best.q.cum});used.add(best.q.id);last=best.q.cum;
     }
@@ -494,29 +532,53 @@ async function build(ctx,len,n,seed,data){
     return{ctrls:picked.map(function(x){return x.c}),legs:legs,tot:Ltot,reuse:reuse/Math.max(1,tot),busy:busyRuns};
   }
   var best=null,t0=Date.now(),att=0;
-  while(att<60&&Date.now()-t0<3500){
+  while(att<60&&Date.now()-t0<5000){
     att++;
-    var k=rand()<0.5?2:3,th=rand()*2*Math.PI,side=L0/((k+1)*1.3),res=null;
-    for(var it=0;it<4;it++){
-      var tg=k===2?[offset(ctx.S,th,side),offset(ctx.S,th+Math.PI/3,side)]
-                  :[offset(ctx.S,th,side),offset(ctx.S,th+Math.PI/4,side*Math.SQRT2),offset(ctx.S,th+Math.PI/2,side)];
+    // cifra alakzat: 3–6 fordulópont, a rajttól felváltva közel és messze (cikcakk),
+    // néha visszafordul az irány – így nem egy kör körvonalát rajzolja ki a pálya
+    var k=3+Math.floor(rand()*4),th=rand()*2*Math.PI,span=Math.PI*(0.9+rand()*0.9),shape=[];
+    for(var w=0;w<k;w++){
+      var a=th+span*(w+0.5)/k+(rand()-0.5)*span/k*0.9;
+      if(w>0&&rand()<0.25)a=shape[w-1].a-(rand()*0.5+0.2)*span/k; // visszafordulás
+      var r=(w%2?0.5+rand()*0.25:0.9+rand()*0.3);
+      shape.push({a:a,r:r});
+    }
+    // minden harmadik próba a régi, egyszerű kör alak: tartalék, ha a cifra nem fér el (a pontozás a cifrát előnyben részesíti)
+    var simple=att%3===0;
+    if(simple)shape=rand()<0.5?[{a:th,r:1},{a:th+Math.PI/3,r:1}]:[{a:th,r:1},{a:th+Math.PI/4,r:Math.SQRT2},{a:th+Math.PI/2,r:1}];
+    // egységnyi alakzat hossza (rajt → fordulópontok → cél), ebből a kezdő méret; az ösvény kb. 1,3× kanyargósabb
+    var unit=0,px=0,py=0;shape.concat([{a:0,r:0}]).forEach(function(q){var x=Math.cos(q.a)*q.r,y=Math.sin(q.a)*q.r;unit+=Math.hypot(x-px,y-py);px=x;py=y});
+    var side=L0/(2.2*unit),res=null,resErr=9,lo=0,hi=0;
+    for(var it=0;it<6;it++){
+      var tg=shape.map(function(q){return offset(ctx.S,q.a,side*q.r)});
       var wps=[s0.id];tg.forEach(function(p){var kk=nearestKey(p,reachKeys);if(kk&&wps.indexOf(kk.id)<0)wps.push(kk.id)});wps.push(f0.id);
       if(wps.length<3)break;
       var edges=route(wps);if(!edges)break;
-      res=place(edges,wps);
+      var r1=place(edges,wps);
       var tot=0;edges.forEach(function(ei){tot+=g.E[ei].len});tot=Math.max(tot,1);
-      if(Math.abs(tot-L0)/L0<0.07)break;
-      side*=Math.max(0.5,Math.min(2,L0/tot));
-      if(it<3)res=null; // a következő körben pontosabb méret
+      var er=Math.abs(tot-L0)/L0;
+      if(r1&&(!res||er<resErr)){res=r1;resErr=er} // a legjobb méretű eddigi változat
+      if(er<0.07)break;
+      // felezéses keresés: az ösvényhálózat ugrál, ezért két határ közé szűkítünk
+      if(tot>L0)hi=side;else lo=side;
+      side=lo&&hi?Math.sqrt(lo*hi):side*Math.max(0.4,Math.min(2.5,L0/tot));
       await new Promise(function(r){setTimeout(r,0)});
     }
     if(!res)continue;
     var lenErr=Math.abs(res.tot-L0)/L0;if(lenErr>0.2)continue;
     // egyenletes szakaszok: a leghosszabb ne legyen sokkal hosszabb az átlagnál
     var avg=res.tot/(n+1),mx=Math.max.apply(0,res.legs);
-    var score=lenErr*3+res.reuse*2+res.busy*0.6+Math.max(0,mx/avg-2)*0.4;
+    // cifraság: mennyit fordul az irány pontról pontra (körvonalnál kicsi, cikcakknál nagy)
+    var pts=[ctx.S].concat(res.ctrls.map(function(c){return c.p}),[ctx.F]),turn=0,nt=0;
+    for(var j=1;j<pts.length-1;j++){
+      var b1=Math.atan2((pts[j][0]-pts[j-1][0])*kyy,(pts[j][1]-pts[j-1][1])*kxx),
+          b2=Math.atan2((pts[j+1][0]-pts[j][0])*kyy,(pts[j+1][1]-pts[j][1])*kxx),d=Math.abs(b2-b1);
+      if(d>Math.PI)d=2*Math.PI-d;turn+=Math.min(d,2.1);nt++; // a teljes visszafordulás (ugyanazon az úton vissza) ne érjen többet
+    }
+    var meanTurn=nt?turn/nt:0; // radián; 1.3 ≈ 75°
+    var score=lenErr*3+res.reuse*1.5+res.busy*0.6+Math.max(0,mx/avg-2)*0.4+Math.max(0,1.3-meanTurn)*1.5+(simple?0.6:0);
     if(!best||score<best.score){best=res;best.score=score}
-    if(best.score<0.15&&att>=8)break;
+    if(best.score<0.15&&att>=12)break;
   }
   if(!best)throw userErr(few);
   ctx.legs=best.legs;ctx.cr=best.busy;
@@ -549,7 +611,38 @@ function setStart(ll,fromInput){
   clearCourse();
 }
 var start=null;
-map.on('click',function(e){setStart([e.latlng.lat,e.latlng.lng])});
+map.on('click',function(e){
+  if(drawing){areaPts.push([e.latlng.lat,e.latlng.lng]);drawArea();return}
+  setStart([e.latlng.lat,e.latlng.lng]);
+});
+/* Terület rajzolása: a sarkokat egyenként koppintással tesszük le (mobilon is működik, nincs húzás). */
+var AREA_HINT=$('areahint').textContent,area=null,areaPts=[],drawing=false,areaLayer=L.layerGroup().addTo(map);
+function drawArea(){
+  areaLayer.clearLayers();
+  var pts=drawing?areaPts:(area||[]);
+  if(pts.length>=3||(!drawing&&pts.length))L.polygon(pts,{color:'#FF5A00',weight:3,dashArray:drawing?'6 6':null,fillOpacity:.06,interactive:false}).addTo(areaLayer);
+  else if(pts.length===2)L.polyline(pts,{color:'#FF5A00',weight:3,dashArray:'6 6',interactive:false}).addTo(areaLayer);
+  if(drawing)pts.forEach(function(p){L.circleMarker(p,{radius:6,color:'#FF5A00',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(areaLayer)});
+  $('areaDone').disabled=areaPts.length<3;
+  $('areaUndo').disabled=!areaPts.length;
+  $('areahint').textContent=drawing?(areaPts.length<3?'Koppints a térképen a terület sarkaira körben, egymás után – akárhány sarkot letehetsz, így pontosan követheted az erdő szélét ('+areaPts.length+' sarok, legalább 3 kell). A térképet közben mozgathatod és nagyíthatod.':areaPts.length+' sarok. Tehetsz még többet is; ha megvan mind, nyomd meg a „Kész” gombot.'):(area?'A pálya csak a narancs vonalon belüli ösvényeken lesz.':AREA_HINT);
+  $('areahint').style.fontWeight=drawing?'600':'';
+}
+function areaButtons(){
+  $('area').hidden=drawing;$('areaDone').hidden=$('areaUndo').hidden=!drawing;
+  $('areaClear').hidden=!(drawing||area);
+  $('area').textContent=area?'Terület újrarajzolása':'Terület rajzolása';
+  $('make').disabled=drawing;
+}
+$('area').addEventListener('click',function(){drawing=true;areaPts=[];clearCourse();areaButtons();drawArea()});
+$('areaUndo').addEventListener('click',function(){areaPts.pop();drawArea()});
+$('areaDone').addEventListener('click',function(){
+  if(areaPts.length<3)return;
+  area=areaPts.slice();drawing=false;areaButtons();drawArea();
+  map.fitBounds(L.latLngBounds(area),{padding:[20,20]});
+  status(start&&inPoly(start,area)?'Kész a terület. Most nyomd meg a „Pálya készítése” gombot.':'Kész a terület. Most koppints a rajt helyére a területen belül.');
+});
+$('areaClear').addEventListener('click',function(){area=null;areaPts=[];drawing=false;clearCourse();areaButtons();drawArea();status('')});
 function parseCoord(s){
   var m=String(s).replace(/[;,]/g,' ').trim().split(/\s+/);
   if(m.length!==2)return null;
@@ -662,15 +755,22 @@ async function generate(newSeed){
   var len=parseFloat($('len').value),n=parseInt($('cnt').value,10);
   if(!(len>=0.5&&len<=10)){status('A pályahossz 0,5 és 10 km között legyen.',true);return}
   if(!(n>=3&&n<=25)){status('A pontszám 3 és 25 között legyen.',true);return}
+  if(drawing){status('Előbb fejezd be a terület rajzolását (Kész).',true);return}
+  if(area&&!inPoly(start,area)){status('A rajt legyen a kijelölt területen belül. Koppints egy ösvényre a területen belül.',true);return}
   busy=true;$('make').disabled=$('again').disabled=true;
   try{
     status('Ösvények lekérése…');
-    var data=await loadData(start[0],start[1],len*1000);
+    var areaRad=area?Math.max.apply(0,area.map(function(p){return dist(start,p)})):0;
+    var base=await loadData(start[0],start[1],len*1000,areaRad);
+    var data=area?clipToArea(base,area):base;
     var ctx=prepare(data,start);
     status('Pálya keresése…');
     if(newSeed)seed++;    await new Promise(function(r){setTimeout(r,20)});
-    var ctrls=await build(ctx,len,n,seed,data);
-    if(data.place===undefined)data.place=await getPlace(start[0],start[1]);
+    var ctrls;
+    try{ctrls=await build(ctx,len,n,seed,data)}
+    catch(e){if(area&&e.user)e.message+=' A kijelölt terület is lehet túl kicsi ehhez a pályához: rajzolj nagyobbat, vagy kérj rövidebb pályát.';throw e}
+    if(base.place===undefined)base.place=await getPlace(start[0],start[1]);
+    data.place=base.place;
     var seq=[ctx.S].concat(ctrls.map(function(c){return c.p}),[ctx.F]),legs=[];
     var air=[];for(var i=0;i<seq.length-1;i++)air.push(Math.round(dist(seq[i],seq[i+1])));
     legs=ctx.legs||air;
