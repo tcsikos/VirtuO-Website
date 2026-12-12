@@ -134,7 +134,7 @@ details summary{cursor:pointer;color:var(--link);font-weight:600;margin:6px 0}
 <h2 id="coursehead">3. Milyen pálya legyen?</h2>
 <div class="row">
 <label>Pályahossz (km, ösvényen)
-<input id="len" type="number" min="0.5" max="10" step="0.1" value="2"></label>
+<input id="len" type="number" min="0.5" max="15" step="0.1" value="2"></label>
 <label>Pontok száma
 <input id="cnt" type="number" min="3" max="25" step="1" value="10"></label>
 </div>
@@ -1041,7 +1041,7 @@ async function generate(newSeed){
   if(busy)return;
   if(!start){status('Előbb válaszd ki a rajtot a térképen.',true);return}
   var len=parseFloat($('len').value),n=parseInt($('cnt').value,10);
-  if(!(len>=0.5&&len<=10)){status('A pályahossz 0,5 és 10 km között legyen.',true);return}
+  if(!(len>=0.5&&len<=15)){status('A pályahossz 0,5 és 15 km között legyen.',true);return}
   if(!(n>=3&&n<=25)){status('A pontszám 3 és 25 között legyen.',true);return}
   if(drawing){status('Előbb fejezd be a terület rajzolását (Kész).',true);return}
   if(outMode&&area&&!fixFirst){status('Jelöld ki az első pontot a területen belül az „Első pont kijelölése” gombbal (vagy kapcsold ki a „Rajt és cél a területen kívül” módot).',true);return}
