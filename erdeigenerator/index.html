@@ -20,7 +20,8 @@ p.note{color:var(--muted);font-size:.92rem;margin:.4rem 0}
 #map{height:55vh;max-height:520px;min-height:280px;touch-action:pan-y;border:1px solid var(--line);border-radius:8px;margin:10px 0}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:10px 0}
 label{display:flex;flex-direction:column;font-size:.9rem;font-weight:600;gap:4px}
-input{font:inherit;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
+[hidden]{display:none!important}
+input,select{font:inherit;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
 input#coord{width:min(100%,300px)}
 input[type=number]{width:110px}
 button{min-height:44px;font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--link);background:var(--bg);color:var(--link);cursor:pointer}
@@ -62,6 +63,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <button type="button" class="primary" id="areaDone" hidden>Kész</button>
 <button type="button" id="areaUndo" hidden>Utolsó sarok törlése</button>
 <button type="button" id="areaClear" hidden>Terület törlése</button>
+<button type="button" id="areaSave" hidden>Terület mentése</button>
+</div>
+<div class="row" id="savedrow" hidden>
+<select id="savedSel" aria-label="Mentett területek"></select>
+<button type="button" id="savedDel" hidden>Mentett terület törlése</button>
 </div>
 <p class="note" id="areahint">Nem kötelező: ha csak egy adott területen belül szeretnéd a pályát, rajzold körbe: koppints sorban a sarkaira, akárhányra.</p>
 </div>
@@ -649,7 +655,43 @@ function areaButtons(){
   $('areaClear').hidden=!(drawing||area);
   $('area').textContent=area?'Terület újrarajzolása':'Terület rajzolása';
   $('make').disabled=drawing;
+  $('areaSave').hidden=drawing||!area;
 }
+/* Mentett területek: a böngészőben (localStorage) maradnak meg, névvel; csak ezen a gépen / telefonon látszanak. */
+var SAVED_KEY='virtuo-erdei-teruletek';
+function savedAreas(){try{var a=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function storeAreas(a){try{localStorage.setItem(SAVED_KEY,JSON.stringify(a));return true}catch(e){return false}}
+function fillSaved(sel){
+  var a=savedAreas(),s=$('savedSel');s.innerHTML='';
+  var o=document.createElement('option');o.value='';o.textContent='Mentett területek ('+a.length+')…';s.appendChild(o);
+  a.forEach(function(x,i){var o=document.createElement('option');o.value=String(i);o.textContent=x.name;s.appendChild(o)});
+  s.value=sel!=null&&sel>=0?String(sel):'';
+  $('savedrow').hidden=!a.length;$('savedDel').hidden=s.value==='';
+}
+$('areaSave').addEventListener('click',function(){
+  if(!area)return;
+  var name=(prompt('Milyen néven mentsem a területet? (pl. Normafa)')||'').trim().slice(0,60);if(!name)return;
+  var a=savedAreas(),i=-1;a.forEach(function(x,j){if(x.name.toLowerCase()===name.toLowerCase())i=j});
+  if(i>=0&&!confirm('Már van „'+a[i].name+'” nevű terület. Felülírjam?'))return;
+  var rec={name:name,pts:area.map(function(p){return[+p[0].toFixed(6),+p[1].toFixed(6)]})};
+  if(start&&inPoly(start,area))rec.start=[+start[0].toFixed(6),+start[1].toFixed(6)];
+  if(i>=0)a[i]=rec;else{a.push(rec);i=a.length-1}
+  if(!storeAreas(a)){status('Nem sikerült menteni: a böngésző nem engedi (pl. privát böngészés).',true);return}
+  fillSaved(i);status('Elmentve „'+name+'” néven. Legközelebb a „Mentett területek” listából töltheted be.');
+});
+$('savedSel').addEventListener('change',function(){
+  var i=parseInt(this.value,10),x=savedAreas()[i];$('savedDel').hidden=!x;if(!x)return;
+  drawing=false;areaPts=[];area=x.pts.slice();clearCourse();
+  if(x.start)setStart(x.start);
+  areaButtons();drawArea();map.fitBounds(L.latLngBounds(area),{padding:[20,20]});
+  status('Betöltve: „'+x.name+'”. '+(start&&inPoly(start,area)?'Nyomd meg a „Pálya készítése” gombot.':'Koppints a rajt helyére a területen belül.'));
+});
+$('savedDel').addEventListener('click',function(){
+  var i=parseInt($('savedSel').value,10),a=savedAreas();if(!a[i])return;
+  if(!confirm('Törlöd a „'+a[i].name+'” mentett területet?'))return;
+  a.splice(i,1);storeAreas(a);fillSaved();status('A mentett területet töröltem.');
+});
+fillSaved();
 $('area').addEventListener('click',function(){drawing=true;areaPts=[];clearCourse();areaButtons();drawArea()});
 $('areaUndo').addEventListener('click',function(){areaPts.pop();drawArea()});
 $('areaDone').addEventListener('click',function(){
