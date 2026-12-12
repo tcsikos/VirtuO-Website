@@ -48,6 +48,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 #mapwrap{position:relative}
 #pickbar{position:absolute;left:8px;right:8px;bottom:22px;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;background:var(--orange);color:#fff;font-weight:700;font-size:.9rem;line-height:1.3;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #searchrow{display:flex;gap:8px;margin:10px 0 0}
+#searchrow button{padding:9px 12px}
 #searchrow input{flex:1}
 #qres{display:flex;flex-direction:column;gap:4px;margin:6px 0}
 #qres button{text-align:left;font-weight:500;border-color:var(--line);color:var(--ink)}
@@ -77,8 +78,9 @@ details summary{cursor:pointer;color:var(--link);font-weight:600;margin:6px 0}
 <main>
 <p class="note noprint">Erdei ösvények elágazásaira tett tájfutó pályát készít, amit a VirtuO appban lefuthatsz. Három lépés: hol fussál, honnan indulj, milyen hosszú legyen.</p>
 <form class="noprint" id="searchrow" role="search">
-<input id="q" type="search" placeholder="Hely keresése, pl. Normafa" aria-label="Hely keresése" autocomplete="off" enterkeyhint="search">
+<input id="q" type="search" placeholder="pl. Normafa" aria-label="Hely keresése" autocomplete="off" enterkeyhint="search">
 <button type="submit" id="qgo">Keresés</button>
+<button type="button" id="qme" title="A térkép a helyzetedre ugrik (a rajtot nem teszi le)">Helyzetem</button>
 </form>
 <div class="noprint" id="qres" hidden></div>
 <div id="mapwrap">
@@ -889,16 +891,19 @@ $('coord').addEventListener('change',function(){
   if(!c){status('Ilyen formában add meg: 47.5030, 18.9600 (szélesség, hosszúság)',true);return}
   setStart(c,true);map.setView(c,Math.max(map.getZoom(),15));status(nextStep());
 });
-$('geo').addEventListener('click',function(){
-  if(!navigator.geolocation){status('A böngésződ nem tud helyet meghatározni.',true);return}
-  status('Helyzet keresése…');
-  navigator.geolocation.getCurrentPosition(function(p){var c=[p.coords.latitude,p.coords.longitude];setStart(c);map.setView(c,16);status(nextStep())},function(e){
+// helyzet lekérése; ok(c) kapja a koordinátát, st: üzenetkiíró (status vagy mstatus)
+function locate(ok,st){
+  if(!navigator.geolocation){st('A böngésződ nem tud helyet meghatározni.',true);return}
+  st('Helyzet keresése…');
+  navigator.geolocation.getCurrentPosition(function(p){ok([p.coords.latitude,p.coords.longitude])},function(e){
     var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
-    if(e&&e.code===1)status(ios?'A böngésző nem kapott engedélyt a helyzetedhez. iPhone-on: Beállítások → Adatvédelem és biztonság → Helymeghatározás → legyen bekapcsolva, és a böngésződnél (Safari-webhelyek vagy Chrome) „App használata közben”. Utána töltsd újra az oldalt.':'A böngésző nem kapott engedélyt a helyzetedhez. Engedélyezd a helymeghatározást ennek az oldalnak (a címsor melletti ikonnál vagy a telefon beállításaiban), majd próbáld újra.',true);
-    else if(e&&e.code===3)status('Nem sikerült időben meghatározni a helyzetedet. Menj szabad ég alá, és próbáld újra – vagy kattints a térképre.',true);
-    else status('A helyzeted most nem érhető el. Kattints a térképre, vagy írd be a koordinátát.',true);
+    if(e&&e.code===1)st(ios?'A böngésző nem kapott engedélyt a helyzetedhez. iPhone-on: Beállítások → Adatvédelem és biztonság → Helymeghatározás → legyen bekapcsolva, és a böngésződnél (Safari-webhelyek vagy Chrome) „App használata közben”. Utána töltsd újra az oldalt.':'A böngésző nem kapott engedélyt a helyzetedhez. Engedélyezd a helymeghatározást ennek az oldalnak (a címsor melletti ikonnál vagy a telefon beállításaiban), majd próbáld újra.',true);
+    else if(e&&e.code===3)st('Nem sikerült időben meghatározni a helyzetedet. Menj szabad ég alá, és próbáld újra – vagy keresd meg a helyet a keresővel.',true);
+    else st('A helyzeted most nem érhető el. Keresd meg a helyet a keresővel.',true);
   },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
-});
+}
+$('geo').addEventListener('click',function(){locate(function(c){setStart(c);map.setView(c,16);status(nextStep())},status)});
+$('qme').addEventListener('click',function(){$('qres').hidden=true;locate(function(c){map.setView(c,15);mstatus(nextStep())},mstatus)});
 // m: a térképhez tartozó üzenet a térkép alá kerül (telefonon ott látszik), a többi a „Pálya készítése” alá
 function status(t,err,m,act){var a=$(m?'mapstatus':'status'),b=$(m?'status':'mapstatus');a.textContent=t;a.className=err?'err':'';b.textContent='';b.className='';
   if(act){var bt=document.createElement('button');bt.type='button';bt.className='primary';bt.style.display='block';bt.style.marginTop='8px';bt.textContent=act.label;bt.onclick=act.fn;a.appendChild(bt)}}
