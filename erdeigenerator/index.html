@@ -64,6 +64,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <button type="button" id="areaUndo" hidden>Utolsó sarok törlése</button>
 <button type="button" id="areaClear" hidden>Terület törlése</button>
 <button type="button" id="areaSave" hidden>Terület mentése</button>
+<button type="button" id="areaShare" hidden>Terület megosztása</button>
 </div>
 <div class="row" id="savedrow" hidden>
 <select id="savedSel" aria-label="Mentett területek"></select>
@@ -638,7 +639,7 @@ map.on('click',function(e){
   setStart([e.latlng.lat,e.latlng.lng]);
 });
 /* Terület rajzolása: a sarkokat egyenként koppintással tesszük le (mobilon is működik, nincs húzás). */
-var AREA_HINT=$('areahint').textContent,area=null,areaPts=[],drawing=false,areaLayer=L.layerGroup().addTo(map);
+var AREA_HINT=$('areahint').textContent,area=null,areaName='',areaPts=[],drawing=false,areaLayer=L.layerGroup().addTo(map);
 function drawArea(){
   areaLayer.clearLayers();
   var pts=drawing?areaPts:(area||[]);
@@ -655,7 +656,7 @@ function areaButtons(){
   $('areaClear').hidden=!(drawing||area);
   $('area').textContent=area?'Terület újrarajzolása':'Terület rajzolása';
   $('make').disabled=drawing;
-  $('areaSave').hidden=drawing||!area;
+  $('areaSave').hidden=$('areaShare').hidden=drawing||!area;
 }
 /* Mentett területek: a böngészőben (localStorage) maradnak meg, névvel; csak ezen a gépen / telefonon látszanak. */
 var SAVED_KEY='virtuo-erdei-teruletek';
@@ -670,18 +671,18 @@ function fillSaved(sel){
 }
 $('areaSave').addEventListener('click',function(){
   if(!area)return;
-  var name=(prompt('Milyen néven mentsem a területet? (pl. Normafa)')||'').trim().slice(0,60);if(!name)return;
+  var name=(prompt('Milyen néven mentsem a területet? (pl. Normafa)',areaName)||'').trim().slice(0,60);if(!name)return;
   var a=savedAreas(),i=-1;a.forEach(function(x,j){if(x.name.toLowerCase()===name.toLowerCase())i=j});
   if(i>=0&&!confirm('Már van „'+a[i].name+'” nevű terület. Felülírjam?'))return;
   var rec={name:name,pts:area.map(function(p){return[+p[0].toFixed(6),+p[1].toFixed(6)]})};
   if(start&&inPoly(start,area))rec.start=[+start[0].toFixed(6),+start[1].toFixed(6)];
   if(i>=0)a[i]=rec;else{a.push(rec);i=a.length-1}
   if(!storeAreas(a)){status('Nem sikerült menteni: a böngésző nem engedi (pl. privát böngészés).',true);return}
-  fillSaved(i);status('Elmentve „'+name+'” néven. Legközelebb a „Mentett területek” listából töltheted be.');
+  areaName=name;fillSaved(i);status('Elmentve „'+name+'” néven. Legközelebb a „Mentett területek” listából töltheted be.');
 });
 $('savedSel').addEventListener('change',function(){
   var i=parseInt(this.value,10),x=savedAreas()[i];$('savedDel').hidden=!x;if(!x)return;
-  drawing=false;areaPts=[];area=x.pts.slice();clearCourse();
+  drawing=false;areaPts=[];area=x.pts.slice();areaName=x.name;clearCourse();
   if(x.start)setStart(x.start);
   areaButtons();drawArea();map.fitBounds(L.latLngBounds(area),{padding:[20,20]});
   status('Betöltve: „'+x.name+'”. '+(start&&inPoly(start,area)?'Nyomd meg a „Pálya készítése” gombot.':'Koppints a rajt helyére a területen belül.'));
@@ -692,7 +693,7 @@ $('savedDel').addEventListener('click',function(){
   a.splice(i,1);storeAreas(a);fillSaved();status('A mentett területet töröltem.');
 });
 fillSaved();
-$('area').addEventListener('click',function(){drawing=true;areaPts=[];clearCourse();areaButtons();drawArea()});
+$('area').addEventListener('click',function(){drawing=true;areaPts=[];areaName='';clearCourse();areaButtons();drawArea()});
 $('areaUndo').addEventListener('click',function(){areaPts.pop();drawArea()});
 $('areaDone').addEventListener('click',function(){
   if(areaPts.length<3)return;
@@ -700,7 +701,29 @@ $('areaDone').addEventListener('click',function(){
   map.fitBounds(L.latLngBounds(area),{padding:[20,20]});
   status(start&&inPoly(start,area)?'Kész a terület. Most nyomd meg a „Pálya készítése” gombot.':'Kész a terület. Most koppints a rajt helyére a területen belül.');
 });
-$('areaClear').addEventListener('click',function(){area=null;areaPts=[];drawing=false;clearCourse();areaButtons();drawArea();status('')});
+/* Megosztó link: a terület a link # utáni részében utazik (ezt a böngésző nem küldi el a szervernek). */
+function c5(p){return p[0].toFixed(5)+','+p[1].toFixed(5)}
+$('areaShare').addEventListener('click',async function(){
+  if(!area)return;
+  var q=new URLSearchParams();if(areaName)q.set('nev',areaName);
+  q.set('terulet',area.map(c5).join(';'));if(start&&inPoly(start,area))q.set('rajt',c5(start));
+  var url=location.origin+location.pathname+'#'+q.toString().replace(/%2C/g,',').replace(/%3B/g,';'),title='VirtuO erdei terület'+(areaName?': '+areaName:'');
+  if(navigator.share){try{await navigator.share({title:title,url:url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);status('A link a vágólapon van. Küldd el magadnak (pl. e-mailben), és nyisd meg a telefonon.')}
+  catch(e){prompt('Másold ki ezt a linket, és nyisd meg a telefonon:',url)}
+});
+function loadShared(){
+  var h=location.hash.slice(1);if(h.indexOf('terulet=')<0)return;
+  var q=new URLSearchParams(h),pts=[];
+  (q.get('terulet')||'').split(';').forEach(function(t){var m=t.split(',').map(Number);if(m.length===2&&isFinite(m[0])&&isFinite(m[1])&&Math.abs(m[0])<=90&&Math.abs(m[1])<=180)pts.push(m)});
+  history.replaceState(null,'',location.pathname+location.search);
+  if(pts.length<3){status('A megosztott link hibás, nem tudtam betölteni a területet.',true);return}
+  area=pts;areaName=(q.get('nev')||'').trim().slice(0,60);drawing=false;areaPts=[];
+  var r=(q.get('rajt')||'').split(',').map(Number);if(r.length===2&&isFinite(r[0])&&isFinite(r[1]))setStart(r);
+  areaButtons();drawArea();map.fitBounds(L.latLngBounds(area),{padding:[20,20]});
+  status('Megosztott terület betöltve'+(areaName?': „'+areaName+'”':'')+'. Ha meg akarod tartani, nyomd meg a „Terület mentése” gombot.');
+}
+$('areaClear').addEventListener('click',function(){area=null;areaName='';areaPts=[];drawing=false;clearCourse();areaButtons();drawArea();status('')});
 function parseCoord(s){
   var m=String(s).replace(/[;,]/g,' ').trim().split(/\s+/);
   if(m.length!==2)return null;
@@ -1002,6 +1025,7 @@ $('pdf').addEventListener('click',async function(){
 window.addEventListener('beforeprint',function(){map.invalidateSize();if(current)map.fitBounds(L.latLngBounds([current.S].concat(current.ctrls.map(function(c){return c.p}),[current.F])),{padding:[30,30],animate:false})});
 window.addEventListener('afterprint',function(){map.invalidateSize()});
 window.__vg={makeXML:function(){return current&&makeXML(current)},setStart:setStart};
+loadShared();
 })();
 </script>
 </body>
