@@ -17,7 +17,9 @@ header{background:var(--green);color:#fff;padding:14px 16px}
 header h1{margin:0;font-size:1.25rem}
 main{max-width:980px;margin:0 auto;padding:16px}
 p.note{color:var(--muted);font-size:.92rem;margin:.4rem 0}
-#map{height:55vh;max-height:520px;min-height:280px;touch-action:pan-y;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+label.chk{flex-direction:row;align-items:center;gap:10px;font-size:1rem;margin:10px 0 4px;cursor:pointer;flex:none!important}
+label.chk input{min-height:0;width:22px;height:22px;margin:0;accent-color:var(--orange)}
+#map{height:50vh;max-height:520px;min-height:280px;touch-action:pan-y;border:1px solid var(--line);border-radius:8px;margin:10px 0}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:10px 0}
 label{display:flex;flex-direction:column;font-size:.9rem;font-weight:600;gap:4px}
 [hidden]{display:none!important}
@@ -27,12 +29,32 @@ input[type=number]{width:110px}
 button{min-height:44px;font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--link);background:var(--bg);color:var(--link);cursor:pointer}
 button.primary{background:var(--orange);border-color:var(--orange);color:#fff}
 button:disabled{opacity:.5;cursor:default}
-#status{min-height:1.5em;margin:8px 0;font-weight:600}
-#status.err{color:#B3261E}
+#status,#mapstatus{min-height:1.5em;margin:8px 0;font-weight:600}
+#mapstatus:empty{min-height:0;margin:0}
+#status.err,#mapstatus.err{color:#B3261E}
 table{border-collapse:collapse;width:100%;font-size:.95rem}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 td.n,th.n{text-align:right;white-space:nowrap}
 .ctl-label{color:var(--purple);font-weight:700;font-size:15px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.areabox{border:1px solid var(--line);border-radius:8px;padding:4px 14px 6px;margin:10px 0}
+.areabox h2{font-size:1.05rem;margin:10px 0 2px}
+.areabox h2 span{font-weight:400;color:var(--muted);font-size:.9rem}
+.areabox .row{margin:8px 0}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seg button{flex:1 1 160px;border-color:var(--line);color:var(--ink)}
+.seg button[aria-checked=true]{border:2px solid var(--link);background:var(--soft);color:var(--link)}
+.seg button[aria-checked=true]::before{content:'✓ '}
+.seg button:disabled{opacity:.45}
+#mapwrap{position:relative}
+#pickbar{position:absolute;left:8px;right:8px;bottom:22px;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;background:var(--orange);color:#fff;font-weight:700;font-size:.9rem;line-height:1.3;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#searchrow{display:flex;gap:8px;margin:10px 0 0}
+#searchrow input{flex:1}
+#qres{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+#qres button{text-align:left;font-weight:500;border-color:var(--line);color:var(--ink)}
+#pickbar button{min-height:38px;padding:6px 12px;background:#fff;color:#B33F00;border-color:#fff}
+#pickbar button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+#pickbar .pbtns{display:flex;gap:8px}
+details summary{cursor:pointer;color:var(--link);font-weight:600;margin:6px 0}
 .help{background:var(--soft);border-radius:8px;padding:10px 14px;margin-top:18px}
 #result{display:none}
 #share{display:none}
@@ -53,11 +75,21 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <body>
 <header class="noprint"><h1>VirtuO erdei pálya-generátor (próba)</h1></header>
 <main>
-<div class="noprint">
-<p class="note">Kattints a térképre a rajt helyéhez (vagy írd be a koordinátát). Ha akarod, a „Terület rajzolása” gombbal kijelölheted, hol legyen a pálya. Az oldal erdei ösvények és földutak elágazásaira tett tájfutó pályát készít (a rajt is legyen ösvényen vagy úton), amit .xml fájlként letöltve a VirtuO appba importálhatsz.</p>
+<p class="note noprint">Erdei ösvények elágazásaira tett tájfutó pályát készít, amit a VirtuO appban lefuthatsz. Három lépés: hol fussál, honnan indulj, milyen hosszú legyen.</p>
+<form class="noprint" id="searchrow" role="search">
+<input id="q" type="search" placeholder="Hely keresése, pl. Normafa" aria-label="Hely keresése" autocomplete="off" enterkeyhint="search">
+<button type="submit" id="qgo">Keresés</button>
+</form>
+<div class="noprint" id="qres" hidden></div>
+<div id="mapwrap">
+<div id="map" role="application" aria-label="Térkép"></div>
+<div class="noprint" id="pickbar" hidden><span id="pickmsg"></span><span class="pbtns"><button type="button" class="primary" id="barDone" hidden>Kész</button><button type="button" id="barUndo" hidden>Vissza</button><button type="button" id="barCancel">Mégse</button></span></div>
 </div>
-<div id="map" role="application" aria-label="Térkép a rajt kiválasztásához"></div>
-<div class="noprint" id="arearowwrap">
+<div id="mapstatus" class="noprint" role="status" aria-live="polite"></div>
+<section class="noprint areabox" id="arearowwrap" aria-labelledby="areahead">
+<h2 id="areahead">1. Hol fussál? <span>(nem kötelező)</span></h2>
+<p class="note" id="sharebox" hidden></p>
+<p class="note" id="areahint">Rajzold körbe az erdőt, ahol a pálya legyen. Ha kihagyod, a rajt körül keres pályát.</p>
 <div class="row" id="arearow">
 <button type="button" id="area">Terület rajzolása</button>
 <button type="button" class="primary" id="areaDone" hidden>Kész</button>
@@ -66,26 +98,47 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <button type="button" id="areaSave" hidden>Terület mentése</button>
 <button type="button" id="areaShare" hidden>Terület megosztása</button>
 </div>
+<form class="row" id="saverow" hidden>
+<label style="flex:1 1 200px">A terület neve
+<input id="saveName" type="text" maxlength="60" placeholder="pl. Normafa" autocomplete="off" enterkeyhint="done"></label>
+<button type="submit" class="primary">Mentés</button>
+<button type="button" id="saveCancel">Mégse</button>
+</form>
 <div class="row" id="savedrow" hidden>
 <select id="savedSel" aria-label="Mentett területek"></select>
-<button type="button" id="savedDel" hidden>Mentett terület törlése</button>
+<button type="button" id="savedDel" hidden>Mentett törlése</button>
 </div>
-<p class="note" id="areahint">Nem kötelező: ha csak egy adott területen belül szeretnéd a pályát, rajzold körbe: koppints sorban a sarkaira, akárhányra.</p>
+</section>
+<section class="noprint areabox" id="coordrow" aria-labelledby="starthead">
+<h2 id="starthead">2. Honnan indulsz?</h2>
+<div class="seg" role="radiogroup" aria-label="Rajt helye">
+<button type="button" role="radio" id="modeIn" aria-checked="true">A rajt a pályán van</button>
+<button type="button" role="radio" id="modeOut" aria-checked="false">Rajt és cél a területen kívül</button>
 </div>
-<div class="noprint" id="coordrow">
+<p class="note" id="modehint"></p>
 <div class="row">
-<label>Rajt koordinátája
-<input id="coord" type="text" inputmode="text" autocomplete="off" placeholder="47.641034, 19.966780"></label>
 <button type="button" id="geo">Helyzetem</button>
+<button type="button" id="pickStart">Rajt kijelölése</button>
+<button type="button" id="pickFirst" hidden>Első pont kijelölése</button>
+<button type="button" id="pickLast" hidden>Utolsó pont kijelölése</button>
+<button type="button" id="lastSame" hidden>Utolsó = első pont</button>
 </div>
+<details id="coordbox"><summary>Rajt megadása koordinátával</summary>
+<div class="row"><label>Rajt koordinátája
+<input id="coord" type="text" inputmode="text" autocomplete="off" placeholder="szélesség, hosszúság – pl. 47.5030, 18.9600"></label></div>
+</details>
+</section>
+<section class="noprint areabox" aria-labelledby="coursehead">
+<h2 id="coursehead">3. Milyen pálya legyen?</h2>
 <div class="row">
 <label>Pályahossz (km, ösvényen)
 <input id="len" type="number" min="0.5" max="10" step="0.1" value="2"></label>
 <label>Pontok száma
 <input id="cnt" type="number" min="3" max="25" step="1" value="10"></label>
-<button type="button" class="primary" id="make">Pálya készítése</button>
 </div>
-</div>
+<p class="note" id="lenhint" hidden>A pályahossz a területen belüli részt jelenti, a rajtból az első pontig és az utolsó ponttól a célig tartó út ezen felül jön. A pontok számába az első és az utolsó pont is beleszámít.</p>
+<div class="row"><button type="button" class="primary" id="make">Pálya készítése</button></div>
+</section>
 <div id="status" role="status" aria-live="polite"></div>
 <section id="result">
 <h2 id="printname"></h2>
@@ -98,12 +151,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <p class="note noprint" id="linkhint" style="display:none">Ha a „Megnyitás a VirtuO-ban” nem nyitja meg az appot, frissítsd a VirtuO-t, vagy használd a Letöltés (.xml) gombot.</p>
 <p id="summary"><strong></strong></p>
 <table>
-<thead><tr><th class="n">#</th><th>Elágazás</th><th class="n">Előzőtől (m)</th><th class="n">Összesen (m)</th></tr></thead>
+<thead><tr><th class="n">#</th><th>Hol van</th><th class="n">Előzőtől (m)</th><th class="n">Összesen (m)</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
 </section>
 <div class="help noprint">
-<p class="note">A környék ösvényeit és útjait az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék, nem a pontos rajt kell. A település nevéhez az OpenStreetMap Nominatim szolgáltatása megkapja a rajt koordinátáját. Mást nem küldünk el.</p>
+<p class="note">A környék ösvényeit és útjait az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék, nem a pontos rajt kell. Az OpenStreetMap Nominatim szolgáltatása megkapja a helykeresőbe írt szöveget, és a település nevéhez a rajt koordinátáját (ha a rajt és a cél a területen kívül van, akkor helyette az első pontét). Mást nem küldünk el.</p>
 <p class="note"><strong>Futáshoz nyomtasd ki a térképet (Térkép letöltése PDF-ben, majd nyomtatás), és vidd magaddal – futás közben a telefonos térkép nem praktikus.</strong></p>
 <p class="note"><strong>Telefonon:</strong> Megnyitás a VirtuO-ban → a VirtuO megnyílik, és felajánlja a pálya importálását (VirtuO 1.0 (9)-től). Vagy: Letöltés (.xml), utána VirtuO → Pályák → + → Fájl import.</p>
 </div>
@@ -329,7 +382,7 @@ function findJunctions(nodes,ways,inner){
     var ks=Array.from(kinds.get(id));
     if(!ks.some(function(k){return k!=='út'}))return;
     ks.sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
-    out.push({id:id,p:nodes.get(id),name:(ks.length>1?ks.join(' / '):ks[0])+' elágazás'});
+    out.push({id:id,p:nodes.get(id),name:ks.length>1?'elágazás ('+ks.join(', ')+')':ks[0]+'-elágazás'});
   });
   return out;
 }
@@ -603,7 +656,7 @@ async function build(ctx,len,n,seed,data){
     if(!best||score<best.score){best=res;best.score=score}
     if(best.score<0.15&&att>=12)break;
   }
-  if(!best)throw userErr(few);
+  if(!best){var fe=userErr(few);fe.few=true;throw fe}
   ctx.legs=best.legs;ctx.cr=best.busy;ctx.back=best.rb;
   return best.ctrls;
 }
@@ -629,15 +682,54 @@ var startMarker=null,courseLayer=L.layerGroup().addTo(map),current=null;
 function fmtCoord(ll){return ll[0].toFixed(6)+', '+ll[1].toFixed(6)}
 function setStart(ll,fromInput){
   start=ll;
-  if(startMarker)startMarker.setLatLng(ll);else startMarker=L.circleMarker(ll,{radius:6,color:'#FF5A00',weight:3,fillOpacity:.4}).addTo(map);
+  if(startMarker)startMarker.setLatLng(ll);else startMarker=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#FF5A00',fillOpacity:1}).bindTooltip('Rajt',{permanent:true,direction:'right',offset:[10,0]}).addTo(map);
   if(!fromInput)$('coord').value=fmtCoord(ll);
-  clearCourse();
+  clearCourse();outUI();
 }
 var start=null;
-map.on('click',function(e){
-  if(drawing){areaPts.push([e.latlng.lat,e.latlng.lng]);drawArea();return}
-  setStart([e.latlng.lat,e.latlng.lng]);
+/* Helykereső: a beírt szöveget az OpenStreetMap Nominatim keresője kapja meg. */
+function goTo(r){$('qres').hidden=true;$('qres').innerHTML='';var b=r.boundingbox;
+  if(b){var bb=L.latLngBounds([+b[0],+b[2]],[+b[1],+b[3]]);if(map.getBoundsZoom(bb)>16)map.setView([+r.lat,+r.lon],16);else map.fitBounds(bb)}else map.setView([+r.lat,+r.lon],15);
+  mstatus(nextStep())}
+$('searchrow').addEventListener('submit',async function(ev){
+  ev.preventDefault();var q=$('q').value.trim();if(!q)return;$('q').blur();
+  mstatus('Keresés…');
+  try{
+    var ctl=new AbortController();setTimeout(function(){ctl.abort()},8000);
+    var r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=hu&q='+encodeURIComponent(q),{signal:ctl.signal});
+    var a=r.ok?await r.json():[];
+    if(!a.length){mstatus('Nem találtam ilyen helyet. Próbáld másképp, pl. „Normafa, Budapest”.',true);return}
+    if(a.length===1){goTo(a[0]);return}
+    var box=$('qres');box.innerHTML='<strong>Melyikre gondoltál?</strong>';
+    a.forEach(function(x){var bt=document.createElement('button');bt.type='button';bt.textContent=x.display_name;bt.onclick=function(){goTo(x)};box.appendChild(bt)});
+    box.hidden=false;mstatus('');
+  }catch(e){mstatus('A keresés most nem sikerült. Próbáld újra, vagy nagyíts a térképen.',true)}
 });
+// a térkép csak akkor tesz le valamit, ha előtte egy kijelölő gombot megnyomtál (így a térkép mozgatása nem viszi el a rajtot)
+map.on('click',function(e){
+  if(drawing){areaPts.push([e.latlng.lat,e.latlng.lng]);drawArea();updBar();return}
+  if(picking==='start'){picking=null;outUI();updBar();setStart([e.latlng.lat,e.latlng.lng]);mstatus(nextStep());return}
+  if(picking){setFixed(picking,[e.latlng.lat,e.latlng.lng]);return}
+  if(!start)mstatus('A rajt kijelöléséhez nyomd meg a „Rajt kijelölése” gombot (2. lépés), utána koppints a térképre.');
+});
+// mi a következő teendő – a felhasználó mindig tudja, hol tart
+function nextStep(){
+  if(outMode&&area&&!fixFirst)return 'Most jelöld ki az első pontot („Első pont kijelölése”).';
+  if(!start)return 'Most jelöld ki a rajtot („Rajt kijelölése” vagy „Helyzetem”).';
+  var far=outMode&&area&&fixFirst?dist(start,fixFirst):0;
+  return 'Most a 3. lépés: állítsd be a hosszt és a pontszámot, és nyomd meg a „Pálya készítése” gombot.'+
+    (far>1500?' Figyelem: a rajt légvonalban '+(far/1000).toFixed(1).replace('.',',')+' km-re van az első ponttól – ezt oda és vissza is le kell futni.':'');
+}
+// narancs sáv a térkép felett: mit vár most a térkép
+function updBar(){
+  var on=drawing||!!picking;$('pickbar').hidden=!on;if(!on)return;
+  var n=areaPts.length;
+  $('pickmsg').textContent=drawing?(n<3?'Koppints a terület sarkaira körben ('+n+' sarok, legalább 3 kell)':n+' sarok – tehetsz még, vagy nyomd meg: Kész'):
+    picking==='start'?'Koppints a rajt helyére'+(outMode&&area?' (ez lesz a cél is)':''):
+    picking==='first'?'Koppints az első pont helyére (ösvényen, a területen belül)':'Koppints az utolsó pont helyére (ösvényen, a területen belül)';
+  $('barDone').hidden=$('barUndo').hidden=!drawing;$('barDone').disabled=n<3;$('barUndo').disabled=!n;
+}
+function startPick(w){picking=picking===w?null:w;outUI();updBar();mstatus('');if(picking)$('mapwrap').scrollIntoView({block:'start',behavior:'smooth'})}
 /* Terület rajzolása: a sarkokat egyenként koppintással tesszük le (mobilon is működik, nincs húzás). */
 var AREA_HINT=$('areahint').textContent,area=null,areaName='',areaPts=[],drawing=false,areaLayer=L.layerGroup().addTo(map);
 function drawArea(){
@@ -648,15 +740,48 @@ function drawArea(){
   if(drawing)pts.forEach(function(p){L.circleMarker(p,{radius:6,color:'#FF5A00',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(areaLayer)});
   $('areaDone').disabled=areaPts.length<3;
   $('areaUndo').disabled=!areaPts.length;
-  $('areahint').textContent=drawing?(areaPts.length<3?'Koppints a térképen a terület sarkaira körben, egymás után – akárhány sarkot letehetsz, így pontosan követheted az erdő szélét ('+areaPts.length+' sarok, legalább 3 kell). A térképet közben mozgathatod és nagyíthatod.':areaPts.length+' sarok. Tehetsz még többet is; ha megvan mind, nyomd meg a „Kész” gombot.'):(area?'A pálya csak a narancs vonalon belüli ösvényeken lesz.':AREA_HINT);
-  $('areahint').style.fontWeight=drawing?'600':'';
+  $('areahint').textContent=drawing?'Koppints a térképen a terület sarkaira körben, egymás után – akárhányra, így követheted az erdő szélét. A térképet közben mozgathatod és nagyíthatod.':(area?'A pálya csak a narancs vonalon belüli ösvényeken lesz.':AREA_HINT);
+  if(!drawing&&area&&outMode&&!current){ // kész pályánál a pálya számai mutatják
+    var lab=function(p,t){L.circleMarker(p,{radius:R_PX,color:PURPLE,weight:3,dashArray:'5 4',fill:false,interactive:false}).addTo(areaLayer);
+      L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="ctl-label" style="transform:translate(-50%,-160%);font-size:13px">'+t+'</div>'})}).addTo(areaLayer)};
+    if(fixFirst)lab(fixFirst,fixLast?'első pont':'első és utolsó pont');
+    if(fixLast)lab(fixLast,'utolsó pont');
+  }
+}
+/* Rajt és cél a területen kívül: a rajt/cél bárhol lehet, a pálya a rögzített 1. ponttól a rögzített utolsóig tart a területen belül. */
+var outMode=false,fixFirst=null,fixLast=null,picking=null;
+var HINT_IN='A rajt egy ösvényen vagy úton legyen; a cél a rajt közelében lesz.',
+    HINT_OUT='Pl. otthonról indulsz. Rajt: ahonnan indulsz, és ahova visszaérsz. Első pont: ahol belépsz az erdőbe – innen indul a pálya. Utolsó pont: ahol kilépsz (nem kötelező; ha kihagyod, ugyanott lesz, ahol az első).';
+function outUI(){
+  if(!area&&outMode)outMode=false;
+  var on=outMode&&area&&!drawing;
+  $('modeIn').setAttribute('aria-checked',String(!outMode));$('modeOut').setAttribute('aria-checked',String(!!outMode));
+  $('modeOut').disabled=!area||drawing;
+  $('modehint').textContent=outMode?HINT_OUT:HINT_IN+(area?'':' A „Rajt és cél a területen kívül” lehetőséghez előbb rajzolj területet (1. lépés).');
+  $('lenhint').hidden=!on;
+  $('pickStart').textContent=picking==='start'?'Koppints a térképre…':(start?'✓ ':'')+'Rajt kijelölése';
+  $('pickFirst').textContent=picking==='first'?'Koppints a térképre…':(fixFirst?'✓ ':'')+'Első pont kijelölése';
+  $('pickLast').textContent=picking==='last'?'Koppints a térképre…':(fixLast?'✓ ':'')+'Utolsó pont kijelölése';
+  ['pickStart','pickFirst','pickLast'].forEach(function(id){$(id).className=picking===id.slice(4).toLowerCase()?'primary':''});
+  $('pickFirst').hidden=$('pickLast').hidden=!on;$('pickLast').disabled=!fixFirst;$('lastSame').hidden=!on||!fixLast;
+  $('len').parentNode.firstChild.nodeValue=outMode&&area&&!drawing?'Pályahossz a területen belül (km)':'Pályahossz (km, ösvényen)';
+}
+function resetOut(){outMode=false;fixFirst=fixLast=null;picking=null}
+function setFixed(which,p){
+  if(!inPoly(p,area)){mstatus('Az első és az utolsó pont a kijelölt területen belül legyen, egy ösvényen (pl. ahol az utcáról belépsz az erdőbe).',true);return}
+  if(which==='first')fixFirst=p;else fixLast=p;
+  picking=null;clearCourse();outUI();updBar();drawArea();
+  mstatus((which==='first'?'Kész az első pont. Ha a pálya ugyanitt ér véget, nem kell utolsó pontot kijelölnöd. ':'Kész az utolsó pont. ')+nextStep());
 }
 function areaButtons(){
-  $('area').hidden=drawing;$('areaDone').hidden=$('areaUndo').hidden=!drawing;
-  $('areaClear').hidden=!(drawing||area);
+  $('area').hidden=drawing;$('areaDone').hidden=$('areaUndo').hidden=true; // rajzolás közben a térkép feletti sáv gombjai
+  $('areaClear').hidden=drawing||!area;
   $('area').textContent=area?'Terület újrarajzolása':'Terület rajzolása';
+  updBar();
   $('make').disabled=drawing;
   $('areaSave').hidden=$('areaShare').hidden=drawing||!area;
+  if(drawing||!area){$('saverow').hidden=true;$('sharebox').hidden=true}
+  outUI();
 }
 /* Mentett területek: a böngészőben (localStorage) maradnak meg, névvel; csak ezen a gépen / telefonon látszanak. */
 var SAVED_KEY='virtuo-erdei-teruletek';
@@ -669,61 +794,89 @@ function fillSaved(sel){
   s.value=sel!=null&&sel>=0?String(sel):'';
   $('savedrow').hidden=!a.length;$('savedDel').hidden=s.value==='';
 }
+// a nevet az oldalon kérjük be (felugró ablakot nem minden böngésző enged, pl. az appokba épített böngészők)
 $('areaSave').addEventListener('click',function(){
-  if(!area)return;
-  var name=(prompt('Milyen néven mentsem a területet? (pl. Normafa)',areaName)||'').trim().slice(0,60);if(!name)return;
+  if(!area)return;$('saverow').hidden=false;$('saveName').value=areaName;$('saveName').focus();
+});
+$('saveCancel').addEventListener('click',function(){$('saverow').hidden=true});
+$('saverow').addEventListener('submit',function(ev){
+  ev.preventDefault();if(!area)return;
+  var name=$('saveName').value.trim().slice(0,60);if(!name){$('saveName').focus();return}
+  $('saverow').hidden=true;
   var a=savedAreas(),i=-1;a.forEach(function(x,j){if(x.name.toLowerCase()===name.toLowerCase())i=j});
-  if(i>=0&&!confirm('Már van „'+a[i].name+'” nevű terület. Felülírjam?'))return;
+  var over=i>=0;
   var rec={name:name,pts:area.map(function(p){return[+p[0].toFixed(6),+p[1].toFixed(6)]})};
-  if(start&&inPoly(start,area))rec.start=[+start[0].toFixed(6),+start[1].toFixed(6)];
+  function r6(p){return[+p[0].toFixed(6),+p[1].toFixed(6)]}
+  if(start&&(outMode||inPoly(start,area)))rec.start=r6(start);
+  if(outMode&&fixFirst){rec.first=r6(fixFirst);if(fixLast)rec.last=r6(fixLast)}
   if(i>=0)a[i]=rec;else{a.push(rec);i=a.length-1}
-  if(!storeAreas(a)){status('Nem sikerült menteni: a böngésző nem engedi (pl. privát böngészés).',true);return}
-  areaName=name;fillSaved(i);status('Elmentve „'+name+'” néven. Legközelebb a „Mentett területek” listából töltheted be.');
+  if(!storeAreas(a)){mstatus('Nem sikerült menteni: a böngésző nem engedi (pl. privát böngészés).',true);return}
+  areaName=name;fillSaved();mstatus((over?'Felülírtam a „'+name+'” nevű mentett területet.':'Elmentve „'+name+'” néven.')+' Legközelebb a „Mentett területek” listából töltheted be.');
 });
 $('savedSel').addEventListener('change',function(){
-  var i=parseInt(this.value,10),x=savedAreas()[i];$('savedDel').hidden=!x;if(!x)return;
-  drawing=false;areaPts=[];area=x.pts.slice();areaName=x.name;clearCourse();
+  var i=parseInt(this.value,10),x=savedAreas()[i],b=$('savedDel');delete b.dataset.sure;b.textContent='Mentett törlése';b.className='';b.hidden=!x;if(!x)return;
+  drawing=false;areaPts=[];area=x.pts.slice();areaName=x.name;clearCourse();resetOut();
+  if(x.first){outMode=true;fixFirst=x.first;fixLast=x.last||null}
   if(x.start)setStart(x.start);
   areaButtons();drawArea();map.fitBounds(L.latLngBounds(area),{padding:[20,20]});
-  status('Betöltve: „'+x.name+'”. '+(start&&inPoly(start,area)?'Nyomd meg a „Pálya készítése” gombot.':'Koppints a rajt helyére a területen belül.'));
+  mstatus('Betöltve: „'+x.name+'”. '+(start&&(outMode||inPoly(start,area))?'Nyomd meg a „Pálya készítése” gombot.':nextStep()));
 });
 $('savedDel').addEventListener('click',function(){
-  var i=parseInt($('savedSel').value,10),a=savedAreas();if(!a[i])return;
-  if(!confirm('Törlöd a „'+a[i].name+'” mentett területet?'))return;
-  a.splice(i,1);storeAreas(a);fillSaved();status('A mentett területet töröltem.');
+  var i=parseInt($('savedSel').value,10),a=savedAreas(),b=$('savedDel');if(!a[i])return;
+  // kétlépcsős törlés: első koppintásra rákérdez (felugró ablak nélkül)
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Biztosan törlöd: „'+a[i].name+'”?';b.className='primary';
+    return}
+  delete b.dataset.sure;b.textContent='Mentett törlése';b.className='';
+  var nm=a[i].name;a.splice(i,1);storeAreas(a);fillSaved();mstatus('A „'+nm+'” mentett területet töröltem.');
 });
 fillSaved();
-$('area').addEventListener('click',function(){drawing=true;areaPts=[];areaName='';clearCourse();areaButtons();drawArea()});
+$('area').addEventListener('click',function(){drawing=true;areaPts=[];areaName='';resetOut();clearCourse();areaButtons();drawArea();$('mapwrap').scrollIntoView({block:'start',behavior:'smooth'})});
 $('areaUndo').addEventListener('click',function(){areaPts.pop();drawArea()});
 $('areaDone').addEventListener('click',function(){
   if(areaPts.length<3)return;
   area=areaPts.slice();drawing=false;areaButtons();drawArea();
   map.fitBounds(L.latLngBounds(area),{padding:[20,20]});
-  status(start&&inPoly(start,area)?'Kész a terület. Most nyomd meg a „Pálya készítése” gombot.':'Kész a terület. Most koppints a rajt helyére a területen belül.');
+  mstatus('Kész a terület. '+(start&&inPoly(start,area)?'Most nyomd meg a „Pálya készítése” gombot.':nextStep()));
 });
 /* Megosztó link: a terület a link # utáni részében utazik (ezt a böngésző nem küldi el a szervernek). */
 function c5(p){return p[0].toFixed(5)+','+p[1].toFixed(5)}
 $('areaShare').addEventListener('click',async function(){
   if(!area)return;
   var q=new URLSearchParams();if(areaName)q.set('nev',areaName);
-  q.set('terulet',area.map(c5).join(';'));if(start&&inPoly(start,area))q.set('rajt',c5(start));
+  q.set('terulet',area.map(c5).join(';'));
+  // a területen kívüli rajtot (pl. otthon) nem tesszük a linkbe, csak a rögzített pontokat
+  if(outMode){if(fixFirst)q.set('elso',c5(fixFirst));if(fixFirst&&fixLast)q.set('utolso',c5(fixLast))}
+  else if(start&&inPoly(start,area))q.set('rajt',c5(start));
   var url=location.origin+location.pathname+'#'+q.toString().replace(/%2C/g,',').replace(/%3B/g,';'),title='VirtuO erdei terület'+(areaName?': '+areaName:'');
   if(navigator.share){try{await navigator.share({title:title,url:url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(url);status('A link a vágólapon van. Küldd el magadnak (pl. e-mailben), és nyisd meg a telefonon.')}
-  catch(e){prompt('Másold ki ezt a linket, és nyisd meg a telefonon:',url)}
+  try{await navigator.clipboard.writeText(url);mstatus('A link a vágólapon van. Küldd el magadnak (pl. e-mailben), és nyisd meg a telefonon.')}
+  catch(e){var sb=$('sharebox');sb.hidden=false;sb.innerHTML='Másold ki ezt a linket, és nyisd meg a telefonon:<br><input type="text" readonly style="width:100%" value="'+esc(url)+'">';sb.querySelector('input').select()}
 });
 function loadShared(){
   var h=location.hash.slice(1);if(h.indexOf('terulet=')<0)return;
   var q=new URLSearchParams(h),pts=[];
   (q.get('terulet')||'').split(';').forEach(function(t){var m=t.split(',').map(Number);if(m.length===2&&isFinite(m[0])&&isFinite(m[1])&&Math.abs(m[0])<=90&&Math.abs(m[1])<=180)pts.push(m)});
   history.replaceState(null,'',location.pathname+location.search);
-  if(pts.length<3){status('A megosztott link hibás, nem tudtam betölteni a területet.',true);return}
-  area=pts;areaName=(q.get('nev')||'').trim().slice(0,60);drawing=false;areaPts=[];
+  if(pts.length<3){mstatus('A megosztott link hibás, nem tudtam betölteni a területet.',true);return}
+  area=pts;areaName=(q.get('nev')||'').trim().slice(0,60);drawing=false;areaPts=[];resetOut();
+  function pp(v){var m=(v||'').split(',').map(Number);return m.length===2&&isFinite(m[0])&&isFinite(m[1])?m:null}
+  if(pp(q.get('elso'))){outMode=true;fixFirst=pp(q.get('elso'));fixLast=pp(q.get('utolso'))}
   var r=(q.get('rajt')||'').split(',').map(Number);if(r.length===2&&isFinite(r[0])&&isFinite(r[1]))setStart(r);
   areaButtons();drawArea();map.fitBounds(L.latLngBounds(area),{padding:[20,20]});
-  status('Megosztott terület betöltve'+(areaName?': „'+areaName+'”':'')+'. Ha meg akarod tartani, nyomd meg a „Terület mentése” gombot.');
+  mstatus('Megosztott terület betöltve'+(areaName?': „'+areaName+'”':'')+'. '+(outMode?nextStep()+' ':'')+'Ha meg akarod tartani, nyomd meg a „Terület mentése” gombot.');
 }
-$('areaClear').addEventListener('click',function(){area=null;areaName='';areaPts=[];drawing=false;clearCourse();areaButtons();drawArea();status('')});
+function setMode(o){if(o&&!area)return;if(o===outMode)return;outMode=o;picking=null;clearCourse();outUI();updBar();drawArea();
+  mstatus((start?'A korábban kijelölt rajt megmaradt (narancs pont a térképen); ha máshonnan indulsz, jelöld ki újra. ':'')+nextStep())}
+$('modeIn').addEventListener('click',function(){setMode(false)});
+$('modeOut').addEventListener('click',function(){setMode(true)});
+$('barCancel').addEventListener('click',function(){if(drawing){drawing=false;areaPts=[];areaButtons();drawArea();mstatus('')}else{picking=null;outUI();updBar();mstatus('')}});
+$('barDone').addEventListener('click',function(){$('areaDone').click()});
+$('barUndo').addEventListener('click',function(){areaPts.pop();drawArea();updBar()});
+$('pickFirst').addEventListener('click',function(){startPick('first')});
+$('pickLast').addEventListener('click',function(){startPick('last')});
+$('pickStart').addEventListener('click',function(){startPick('start')});
+$('lastSame').addEventListener('click',function(){fixLast=null;picking=null;clearCourse();outUI();drawArea();mstatus('Az utolsó pont ugyanott lesz, ahol az első.')});
+$('areaClear').addEventListener('click',function(){resetOut();area=null;areaName='';areaPts=[];drawing=false;clearCourse();areaButtons();drawArea();mstatus('')});
 function parseCoord(s){
   var m=String(s).replace(/[;,]/g,' ').trim().split(/\s+/);
   if(m.length!==2)return null;
@@ -733,22 +886,25 @@ function parseCoord(s){
 }
 $('coord').addEventListener('change',function(){
   var c=parseCoord(this.value);
-  if(!c){status('Ilyen formában add meg: 47.641034, 19.966780',true);return}
-  status('');setStart(c,true);map.setView(c,Math.max(map.getZoom(),15));
+  if(!c){status('Ilyen formában add meg: 47.5030, 18.9600 (szélesség, hosszúság)',true);return}
+  setStart(c,true);map.setView(c,Math.max(map.getZoom(),15));status(nextStep());
 });
 $('geo').addEventListener('click',function(){
   if(!navigator.geolocation){status('A böngésződ nem tud helyet meghatározni.',true);return}
   status('Helyzet keresése…');
-  navigator.geolocation.getCurrentPosition(function(p){status('');var c=[p.coords.latitude,p.coords.longitude];setStart(c);map.setView(c,16)},function(e){
+  navigator.geolocation.getCurrentPosition(function(p){var c=[p.coords.latitude,p.coords.longitude];setStart(c);map.setView(c,16);status(nextStep())},function(e){
     var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
     if(e&&e.code===1)status(ios?'A böngésző nem kapott engedélyt a helyzetedhez. iPhone-on: Beállítások → Adatvédelem és biztonság → Helymeghatározás → legyen bekapcsolva, és a böngésződnél (Safari-webhelyek vagy Chrome) „App használata közben”. Utána töltsd újra az oldalt.':'A böngésző nem kapott engedélyt a helyzetedhez. Engedélyezd a helymeghatározást ennek az oldalnak (a címsor melletti ikonnál vagy a telefon beállításaiban), majd próbáld újra.',true);
     else if(e&&e.code===3)status('Nem sikerült időben meghatározni a helyzetedet. Menj szabad ég alá, és próbáld újra – vagy kattints a térképre.',true);
     else status('A helyzeted most nem érhető el. Kattints a térképre, vagy írd be a koordinátát.',true);
   },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
 });
-function status(t,err){var s=$('status');s.textContent=t;s.className=err?'err':''}
+// m: a térképhez tartozó üzenet a térkép alá kerül (telefonon ott látszik), a többi a „Pálya készítése” alá
+function status(t,err,m,act){var a=$(m?'mapstatus':'status'),b=$(m?'status':'mapstatus');a.textContent=t;a.className=err?'err':'';b.textContent='';b.className='';
+  if(act){var bt=document.createElement('button');bt.type='button';bt.className='primary';bt.style.display='block';bt.style.marginTop='8px';bt.textContent=act.label;bt.onclick=act.fn;a.appendChild(bt)}}
+function mstatus(t,err){status(t,err,1)}
 
-function clearCourse(){courseLayer.clearLayers();current=null;$('result').style.display='none'}
+function clearCourse(){var had=!!current;courseLayer.clearLayers();current=null;$('result').style.display='none';if(had&&areaLayer)drawArea()}
 function triIcon(deg){
   return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],
     html:'<svg width="34" height="34" viewBox="-17 -17 34 34" style="transform:rotate('+deg+'deg)"><polygon points="0,-14 12.1,7 -12.1,7" fill="none" stroke="'+PURPLE+'" stroke-width="3" stroke-linejoin="round"/></svg>'});
@@ -769,6 +925,10 @@ function drawCourse(){
   var a0=pp[0],b0=pp[1],ang=Math.atan2(b0.x-a0.x,-(b0.y-a0.y))*180/Math.PI;
   L.marker(current.S,{icon:triIcon(ang),interactive:false,keyboard:false}).addTo(courseLayer);
   current.ctrls.forEach(function(c,i){
+    // ha két pont ugyanott van (pl. rögzített 1. és utolsó), egy közös felirat: „1/10”
+    var same=current.ctrls.map(function(o,j){return j}).filter(function(j){return dist(current.ctrls[j].p,c.p)<5});
+    if(same[0]!==i)return;
+    var txt=same.map(function(j){return j+1}).join('/');
     L.circleMarker(c.p,{radius:R_PX,color:PURPLE,weight:3,fill:false,interactive:false}).addTo(courseLayer);
     // szám: a kör külső oldalán, a két szomszéd szakasztól távolabb
     var P=pp[i+1],pr=pp[i],nx=pp[i+2],v1=pr.subtract(P),v2=nx.subtract(P);
@@ -776,7 +936,7 @@ function drawCourse(){
     var vx=-(v1.x/l1+v2.x/l2),vy=-(v1.y/l1+v2.y/l2),vl=Math.hypot(vx,vy);
     if(vl<.2){vx=1;vy=-1;vl=Math.SQRT2}
     var off=R_PX+9,lx=P.x+vx/vl*off,ly=P.y+vy/vl*off;
-    L.marker(map.layerPointToLatLng(L.point(lx,ly)),{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="ctl-label" style="transform:translate(-50%,-50%)">'+(i+1)+'</div>'})}).addTo(courseLayer);
+    L.marker(map.layerPointToLatLng(L.point(lx,ly)),{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="ctl-label" style="transform:translate(-50%,-50%)">'+txt+'</div>'})}).addTo(courseLayer);
   });
   L.circleMarker(current.F,{radius:R_PX+4,color:PURPLE,weight:3,fill:false,interactive:false}).addTo(courseLayer);
   L.circleMarker(current.F,{radius:R_PX-2,color:PURPLE,weight:3,fill:false,interactive:false}).addTo(courseLayer);
@@ -796,10 +956,16 @@ function fillResult(){
   c.legs.forEach(function(l,i){
     cum+=l;
     var last=i===c.legs.length-1;
-    row(last?'Cél':String(i+1),last?c.streetName:c.ctrls[i].name,l,cum);
+    var same=-1;if(!last)for(var j=0;j<i;j++)if(dist(c.ctrls[j].p,c.ctrls[i].p)<5){same=j;break}
+    row(last?'Cél':String(i+1),last?c.streetName:same>=0?'ugyanott, mint a(z) '+(same+1)+'. pont':c.ctrls[i].name,l,cum);
   });
   c.total=cum;
-  $('summary').innerHTML='<strong>'+esc(c.name)+'</strong> – összhossz: <strong>'+cum+' m</strong> ösvényen, légvonalban '+c.airTotal+' m ('+c.ctrls.length+' pont)'+(c.cr?' – <span style="color:#B3261E">figyelem: az útvonal '+c.cr+' helyen forgalmas utat vagy vasutat érint</span>':'');
+  var km=function(m){return (m/1000).toFixed(1).replace('.',',')+' km'};
+  var back=c.out?c.legs[0]+c.legs[c.legs.length-1]:0;
+  $('summary').innerHTML='<strong>'+esc(c.name)+'</strong><br>'+(c.out?
+    'Pálya a területen belül: <strong>'+km(c.inner)+'</strong> · oda- és visszafutás: <strong>'+km(back)+'</strong> · összesen: <strong>'+km(cum)+'</strong> ('+c.ctrls.length+' pont)'+
+    (back>c.inner?'<br><span style="color:#B3261E">Figyelem: a rajt messze van az első ponttól, ezért az oda- és visszafutás hosszabb, mint maga a pálya.</span>':''):
+    'Hossz: <strong>'+km(cum)+'</strong> ösvényen ('+c.ctrls.length+' pont, légvonalban '+km(c.airTotal)+')')+(c.cr?'<br><span style="color:#B3261E">Figyelem: az útvonal '+c.cr+' helyen forgalmas utat vagy vasutat érint</span>':'');
   $('printname').textContent=c.name+' – '+cum+' m';
   $('result').style.display='block';
 }
@@ -823,12 +989,48 @@ function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[őŐ
 var seed=Math.floor(Math.random()*1e6),busy=false,ctxCache=null;
 // Pálya neve: „<település> teszt pálya <sorszám>”. A sorszám településenként nő ebben a böngészőben.
 var nameCounts={};
-function courseName(place){
+function courseName(place,m){
   var p=place||'VirtuO',k='vo-eg-count:'+p,n=0;
   try{n=parseInt(localStorage.getItem(k),10)||0}catch(e){}
   n=Math.max(n,nameCounts[p]||0)+1;nameCounts[p]=n;
   try{localStorage.setItem(k,String(n))}catch(e){}
-  return p+' erdei pálya '+n;
+  return p+' erdei pálya, '+(m/1000).toFixed(1).replace('.',',')+' km ('+n+'. változat)';
+}
+// ha nem fér el a pálya: mekkora van a területen, és mit érdemes kérni helyette
+function suggestFor(data,ctx,len,n,out){
+  var g=buildGraph(data),km=0;g.E.forEach(function(e){km+=e.len});km/=1000;
+  var nj=ctx.corners.length;
+  var sl=Math.max(0.5,Math.min(len*0.7,Math.floor(km*0.35*10)/10)),sn=Math.max(3,Math.min(n-1,Math.floor(nj/4)));
+  sl=Math.round(sl*10)/10;
+  var where=area?'a kijelölt területen':'a rajt környékén';
+  var t='Ilyen hosszú pálya ennyi ponttal nem fér el '+where+' (kb. '+km.toFixed(1).replace('.',',')+' km ösvény és '+nj+' elágazás van itt). ';
+  if(sl<len||sn<n)return{text:t+'Kérj rövidebb pályát vagy kevesebb pontot'+(area?', vagy rajzolj nagyobb területet':'')+'.',len:sl,n:sn};
+  return{text:t+(area?'Rajzolj nagyobb területet, vagy válassz másik helyet.':'Válassz másik rajtot, közelebb az erdőhöz.')};
+}
+// a legközelebbi pont egy ösvényen / úton (vetítés a szakaszokra), méterben mért távolsággal
+function nearestOnWays(data,S){
+  var cl=Math.cos(S[0]*Math.PI/180),k=Math.PI/180*6371000,best=null;
+  data.ways.forEach(function(w){
+    for(var i=0;i<w.nodes.length-1;i++){
+      var a=data.nodes.get(w.nodes[i]),b=data.nodes.get(w.nodes[i+1]);if(!a||!b)continue;
+      var ax=(a[1]-S[1])*cl*k,ay=(a[0]-S[0])*k,bx=(b[1]-S[1])*cl*k,by=(b[0]-S[0])*k;
+      var dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0,d=Math.hypot(ax+u*dx,ay+u*dy);
+      if(!best||d<best.d)best={d:d,p:lerp(a,b,u)};
+    }
+  });
+  return best;
+}
+// úthosszúság két pont között az úthálózaton (utcákon is); ha nincs út a közelben, légvonal
+function netLen(data,a,b){
+  try{
+    var g=buildGraph(data),ka=null,kb=null,da=1e9,db=1e9;
+    g.keys.forEach(function(k){var x=dist(a,k.p),y=dist(b,k.p);if(x<da){da=x;ka=k}if(y<db){db=y;kb=k}});
+    if(ka&&kb&&da<300&&db<300){
+      var pe=pathTo(g,dijkstra(g,ka.id,kb.id,null),ka.id,kb.id);
+      if(pe){var L=da+db;pe.forEach(function(ei){L+=g.E[ei].len});return Math.round(L)}
+    }
+  }catch(e){}
+  return Math.round(dist(a,b));
 }
 async function generate(newSeed){
   if(busy)return;
@@ -837,31 +1039,59 @@ async function generate(newSeed){
   if(!(len>=0.5&&len<=10)){status('A pályahossz 0,5 és 10 km között legyen.',true);return}
   if(!(n>=3&&n<=25)){status('A pontszám 3 és 25 között legyen.',true);return}
   if(drawing){status('Előbb fejezd be a terület rajzolását (Kész).',true);return}
-  if(area&&!inPoly(start,area)){status('A rajt legyen a kijelölt területen belül. Koppints egy ösvényre a területen belül.',true);return}
+  if(outMode&&area&&!fixFirst){status('Jelöld ki az első pontot a területen belül az „Első pont kijelölése” gombbal (vagy kapcsold ki a „Rajt és cél a területen kívül” módot).',true);return}
+  var out=!!(outMode&&area&&fixFirst),lastP=out?(fixLast||fixFirst):null;
+  if(area&&!out&&!inPoly(start,area)){status('A rajt legyen a kijelölt területen belül. Koppints egy ösvényre a területen belül.',true);return}
   busy=true;$('make').disabled=$('again').disabled=true;
   try{
     status('Ösvények lekérése…');
     var areaRad=area?Math.max.apply(0,area.map(function(p){return dist(start,p)})):0;
     var base=await loadData(start[0],start[1],len*1000,areaRad);
     var data=area?clipToArea(base,area):base;
-    var ctx=prepare(data,start);
+    var ctx,moved=[];
+    if(out){ // az első és az utolsó pontot a legközelebbi ösvényre igazítjuk (ha 200 m-en belül van)
+      var snap=function(p,nm){var q=nearestOnWays(data,p);if(!q||q.d>200)throw userErr('Az '+nm+' pont közelében (200 m-en belül) nincs ösvény a területen belül. Jelöld ki újra, egy ösvényen.');
+        if(q.d>3)moved.push(nm+' pontot '+Math.round(q.d)+' m-rel');return q.p};
+      fixFirst=snap(fixFirst,'első');if(fixLast)fixLast=snap(fixLast,'utolsó');lastP=fixLast||fixFirst;
+    }
+    try{ctx=prepare(data,out?fixFirst:start)}
+    catch(e){if(out&&e.user)e.message='Az első pont legyen egy ösvényen vagy úton, a területen belül. Jelöld ki újra, közelebb egy ösvényhez.';throw e}
+    if(out)ctx.F=lastP;
     status('Pálya keresése…');
     if(newSeed)seed++;    await new Promise(function(r){setTimeout(r,20)});
     var ctrls;
-    try{ctrls=await build(ctx,len,n,seed,data)}
-    catch(e){if(area&&e.user)e.message+=' A kijelölt terület is lehet túl kicsi ehhez a pályához: rajzolj nagyobbat, vagy kérj rövidebb pályát.';throw e}
-    if(base.place===undefined)base.place=await getPlace(start[0],start[1]);
-    data.place=base.place;
-    var seq=[ctx.S].concat(ctrls.map(function(c){return c.p}),[ctx.F]),legs=[];
+    try{ctrls=await build(ctx,len,out?n-2:n,seed,data)}
+    catch(e){if(e&&e.few)e.suggest=suggestFor(data,ctx,len,n,out);throw e}
+    // a pálya nevét a terület (rögzített 1. pont) adja, nem a rajt – így a rajt helye (pl. otthon) nem megy ki névkeresésre
+    var pk=out?'placeOut':'place',pq=out?fixFirst:start;
+    if(base[pk]===undefined||(out&&base.placeFor!==String(fixFirst))){base[pk]=await getPlace(pq[0],pq[1]);if(out)base.placeFor=String(fixFirst)}
+    data.place=base[pk];
+    var legs=ctx.legs,streetName=ctx.streetName,inner=0;
+    if(out){
+      // rögzített 1. és utolsó pont + oda- és visszafutás a rajttól / a célig (a teljes, nem vágott úthálózaton)
+      var nm=function(p){if(p===fixFirst)return ctx.streetName;try{return prepare(data,p).streetName}catch(e){return ''}};
+      ctrls=[{p:fixFirst,name:nm(fixFirst)}].concat(ctrls,[{p:lastP,name:lastP===fixFirst?ctx.streetName:nm(lastP)}]);
+      inner=(legs||[]).reduce(function(a,b){return a+b},0);
+      legs=[netLen(base,start,fixFirst)].concat(legs||[],[netLen(base,lastP,start)]);
+      try{streetName=prepare(base,start).streetName}catch(e){streetName=''}
+      ctx.S=ctx.F=start;
+    }
+    var seq=[ctx.S].concat(ctrls.map(function(c){return c.p}),[ctx.F]);
     var air=[];for(var i=0;i<seq.length-1;i++)air.push(Math.round(dist(seq[i],seq[i+1])));
-    legs=ctx.legs||air;
-    current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:ctx.streetName,name:courseName(data.place),cr:ctx.cr||0,back:ctx.back,air:air,airTotal:air.reduce(function(a,b){return a+b},0)};
-    fillResult();drawCourse();
+    legs=legs||air;
+    current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:streetName,out:out,inner:inner,name:courseName(data.place,legs.reduce(function(a,b){return a+b},0)),cr:ctx.cr||0,back:ctx.back,air:air,airTotal:air.reduce(function(a,b){return a+b},0)};
+    fillResult();drawCourse();drawArea();
     var bnds=L.latLngBounds(seq);map.fitBounds(bnds,{padding:[30,30]});
-    status('');
+    status(moved.length?'Az '+moved.join(', az ')+' a legközelebbi ösvényre tettem.':'');
+    // rövid eredmény a térkép alatt is (telefonon a táblázat messze van)
+    var tot=legs.reduce(function(a,b){return a+b},0),msE=$('mapstatus');
+    msE.className='';msE.textContent='Kész a pálya: '+(tot/1000).toFixed(1).replace('.',',')+' km, '+ctrls.length+' pont. Lent: letöltés, megnyitás a VirtuO-ban és a pontok listája.';
   }catch(e){
     clearCourse();
-    status(e&&e.user?e.message:'Valami hiba történt: '+(e&&e.message||e)+'. Próbáld újra.',true);
+    var sg=e&&e.suggest;
+    status(sg?sg.text:e&&e.user?e.message:'Valami hiba történt: '+(e&&e.message||e)+'. Próbáld újra.',true,0,
+      sg&&sg.len?{label:'Próbáld ezzel: '+String(sg.len).replace('.',',')+' km, '+sg.n+' pont',fn:function(){$('len').value=sg.len;$('cnt').value=sg.n;generate(false)}}:null);
+    $('status').scrollIntoView({block:'center',behavior:'smooth'});
   }finally{busy=false;$('make').disabled=$('again').disabled=false}
 }
 $('make').addEventListener('click',function(){generate(false)});
@@ -988,7 +1218,8 @@ async function makePdfCanvas(c){
   for(var k=0;k<3;k++){var t=an+k*2*Math.PI/3,xx=q[0][0]+26*Math.cos(t),yy=q[0][1]+26*Math.sin(t);if(k)g.lineTo(xx,yy);else g.moveTo(xx,yy)}g.closePath();g.stroke();
   g.font='700 34px '+FONT;g.lineJoin='round';
   for(i=1;i<q.length-1;i++){g.beginPath();g.arc(q[i][0],q[i][1],Rc,0,2*Math.PI);g.stroke();
-    g.strokeStyle='#fff';g.lineWidth=6;g.strokeText(String(i),q[i][0]+Rc+3,q[i][1]-Rc+6);g.fillText(String(i),q[i][0]+Rc+3,q[i][1]-Rc+6);g.strokeStyle=P;g.lineWidth=3.5}
+    var sm=[];for(var j=1;j<q.length-1;j++)if(dist(pts[j],pts[i])<5)sm.push(j);
+    if(sm[0]===i){var lt=sm.join('/');g.strokeStyle='#fff';g.lineWidth=6;g.strokeText(lt,q[i][0]+Rc+3,q[i][1]-Rc+6);g.fillText(lt,q[i][0]+Rc+3,q[i][1]-Rc+6)}g.strokeStyle=P;g.lineWidth=3.5}
   var f=q[q.length-1];g.beginPath();g.arc(f[0],f[1],Rc-6,0,2*Math.PI);g.stroke();g.beginPath();g.arc(f[0],f[1],Rc+4,0,2*Math.PI);g.stroke();
   g.restore();g.strokeStyle='#999';g.lineWidth=1.5;g.strokeRect(mx,my,mw,mh);
   // méretarány és lépték (150 dpi: 1 képpont = 0,1693 mm)
@@ -1025,7 +1256,7 @@ $('pdf').addEventListener('click',async function(){
 window.addEventListener('beforeprint',function(){map.invalidateSize();if(current)map.fitBounds(L.latLngBounds([current.S].concat(current.ctrls.map(function(c){return c.p}),[current.F])),{padding:[30,30],animate:false})});
 window.addEventListener('afterprint',function(){map.invalidateSize()});
 window.__vg={makeXML:function(){return current&&makeXML(current)},setStart:setStart};
-loadShared();
+outUI();loadShared();
 })();
 </script>
 </body>
