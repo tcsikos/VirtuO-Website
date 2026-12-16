@@ -26,7 +26,7 @@ TPL = os.path.join(ROOT, "tools", "templates")
 PARTIALS = os.path.join(TPL, "partials")
 I18N = os.path.join(ROOT, "i18n")
 SITE = "https://virtuo.run"
-PAGES = ["index", "faq", "beta", "privacy", "support"]
+PAGES = ["index", "faq", "beta", "privacy", "support", "livelox"]
 
 # code, own-language name, short code shown in the button, og:locale
 LANGS = [
@@ -75,6 +75,8 @@ def load_lang(code, en):
 def url_path(code, page):
     """Public path of a page. Index pages use the folder URL."""
     base = "/" if code == "en" else "/%s/" % code
+    if page == "livelox":  # folder URL: /livelox/ , /<lang>/livelox/
+        return base + "livelox/"
     return base if page == "index" else base + page + ".html"
 
 
@@ -113,9 +115,13 @@ def build_context(code, page, strings):
     redirect = ""
     if code == "en":
         redirect = read(os.path.join(PARTIALS, "redirect.js")).rstrip("\n")
+        if page == "livelox":  # folder URL: keep /livelox/ and the ?class= query
+            redirect = redirect.replace("if (f && f.indexOf('.') < 0) f += '.html';",
+                                        "f = 'livelox/';")
     return {
         "lang": code,
-        "root": "" if code == "en" else "../",
+        "root": ("" if code == "en" else "../") if page != "livelox" else ("../" if code == "en" else "../../"),
+        "base": "/" if code == "en" else "/%s/" % code,
         "lang_name": name,
         "lang_code": short,
         "lang_items": "\n".join(items),
@@ -140,7 +146,11 @@ def main():
         for page in PAGES:
             tpl = read(os.path.join(TPL, page + ".html"))
             out = render(tpl, strings, build_context(code, page, strings))
-            with open(os.path.join(outdir, page + ".html"), "w", encoding="utf-8", newline="\n") as f:
+            target = os.path.join(outdir, page + ".html")
+            if page == "livelox":
+                os.makedirs(os.path.join(outdir, "livelox"), exist_ok=True)
+                target = os.path.join(outdir, "livelox", "index.html")
+            with open(target, "w", encoding="utf-8", newline="\n") as f:
                 f.write(out)
             count += 1
         if todo:

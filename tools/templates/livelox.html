@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="{{$lang}}" class="no-js">
+<head>
+{{>head.html}}
+<meta name="robots" content="noindex">
+<style>
+{{>css-base.css}}
+{{>css-picker.css}}
+{{>css-doc.css}}
+  .lx-page { max-width: 560px; margin: 0 auto; text-align: center; }
+  .lx-page h1 { margin-bottom: 12px; }
+  .lx-open { display: flex; width: 100%; min-height: 64px; font-size: 22px; margin: 24px 0 12px; }
+  .lx-note { color: var(--muted); font-size: 15px; margin: 8px 0; }
+  .lx-map { text-align: left; margin: 28px 0 8px; }
+  .lx-get { margin: 32px 0 12px; font-weight: 600; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .store { display: inline-flex; align-items: center; gap: 12px; background: #000; color: #fff; border: 1px solid #8A8A8A; border-radius: 12px; padding: 9px 20px 9px 16px; text-decoration: none; min-height: 52px; text-align: left; }
+  .store:hover { background: #1c1c1c; }
+  .store svg { flex: none; }
+  .store .t { display: flex; flex-direction: column; line-height: 1.15; }
+  .store small { font-size: 12px; color: #D0D0D0; }
+  .store strong { font-size: 18px; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="{{$base}}"><img src="/assets/icon.png" alt="">VirtuO</a>
+    <div class="links">
+      <a href="{{$base}}faq.html">{{common.faq}}</a>
+      <a href="{{$base}}support.html">{{common.support}}</a>
+    </div>
+    {{>picker.html}}
+  </div>
+</header>
+
+<main class="page wrap">
+<div class="lx-page">
+<div id="lx-ok" hidden>
+<h1>{{livelox.title}}</h1>
+<p>{{livelox.intro}}</p>
+<a class="btn lx-open" id="lx-open" href="#">{{livelox.open}}</a>
+<p class="lx-note">{{livelox.hint}}</p>
+<p class="lx-note" id="lx-desktop" hidden>{{livelox.desktop}}</p>
+<p class="perk lx-map">{{livelox.map}}</p>
+</div>
+<div id="lx-bad" hidden>
+<h1>{{livelox.invalid-title}}</h1>
+<p>{{livelox.invalid-text}}</p>
+</div>
+<noscript><p>{{livelox.nojs}}</p></noscript>
+
+<p class="lx-get">{{livelox.get}}</p>
+<div class="badges">
+  <a class="store" href="{{$base}}beta.html"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg><span class="t"><small>{{index.beta-ios-small}}</small><strong>{{index.beta-big}}</strong></span></a>
+  <a class="store" href="{{$base}}beta.html"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10.5 18.5h3M9.5 6h5"/></svg><span class="t"><small>{{index.beta-android-small}}</small><strong>{{index.beta-big}}</strong></span></a>
+</div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>© 2026 VirtuO · virtuo.run</span>
+    <span class="flinks"><a href="{{$base}}">{{common.home}}</a> · <a href="{{$base}}privacy.html">{{common.privacy}}</a> · <a href="{{$base}}faq.html">{{common.faq}}</a> · <a href="{{$base}}support.html">{{common.support}}</a></span>
+  </div>
+</footer>
+
+{{>picker.js}}
+<script>
+(function () {
+  /* ?class=<csak számjegy, max 10>; a nyers érték sosem kerül a DOM-ba */
+  var v = null;
+  try { v = new URLSearchParams(location.search).get('class'); } catch (e) {}
+  var m = v !== null && /^\d{1,10}$/.test(v) ? v : null;
+  var ok = document.getElementById('lx-ok'), bad = document.getElementById('lx-bad');
+  if (!m) { bad.hidden = false; return; }
+  var a = document.getElementById('lx-open');
+  a.href = 'virtuo://livelox?class=' + m;
+  ok.hidden = false;
+  if (!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) document.getElementById('lx-desktop').hidden = false;
+})();
+</script>
+</body>
+</html>
