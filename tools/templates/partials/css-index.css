@@ -84,3 +84,14 @@
     .scene img { border-radius: 14px 14px 0 0; }
     section { padding: 44px 0; }
   }
+
+  /* Ingyenes / Pro */
+  .plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .plan-pro { border: 2px solid var(--orange); }
+  .plan h3 { margin: 0 0 10px; font-size: 20px; }
+  .plan ul { margin: 0; padding-left: 20px; color: var(--ink); }
+  .plan li { margin: 6px 0; }
+  .pro .fine { color: var(--muted); font-size: 14.5px; margin: 16px 0 0; }
+  .livelox .fine a { color: #fff; }
+  @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }

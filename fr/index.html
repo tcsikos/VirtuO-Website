@@ -183,6 +183,17 @@
     .scene img { border-radius: 14px 14px 0 0; }
     section { padding: 44px 0; }
   }
+
+  /* Ingyenes / Pro */
+  .plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .plan-pro { border: 2px solid var(--orange); }
+  .plan h3 { margin: 0 0 10px; font-size: 20px; }
+  .plan ul { margin: 0; padding-left: 20px; color: var(--ink); }
+  .plan li { margin: 6px 0; }
+  .pro .fine { color: var(--muted); font-size: 14.5px; margin: 16px 0 0; }
+  .livelox .fine a { color: #fff; }
+  @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -320,6 +331,33 @@
     </div>
   </section>
 
+  <section id="pro" class="alt pro">
+    <div class="wrap">
+      <h2>Gratuit et Pro</h2>
+      <p class="sub">L'application est gratuite. VirtuO Pro est un achat unique pour les extras : pas d'abonnement, pas d'expiration, et tu peux le restaurer sur un nouveau téléphone.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Gratuit, pour toujours</h3>
+          <ul><li>Courir des parcours avec ton téléphone</li>
+<li>Importer des fichiers de parcours (IOF XML, GPX)</li>
+<li>Résultats, temps intermédiaires, historique</li>
+<li>Tes 5 premiers imports de parcours Livelox</li></ul>
+        </div>
+        <div class="plan plan-pro">
+          <h3>VirtuO Pro</h3>
+          <ul><li>Course sur Apple Watch sans téléphone</li>
+<li>Application Garmin et envoi de parcours (appli Garmin bientôt disponible)</li>
+<li>Éditeur de parcours</li>
+<li>Partage de parcours</li>
+<li>Import Livelox illimité</li>
+<li>Les futures fonctions Pro</li></ul>
+        </div>
+      </div>
+      <p class="fine">Achat unique dans l'App Store ou Google Play, par ex. 1 990 Ft / 6,99 €. Le prix exact est affiché dans la boutique et peut varier selon le pays.</p>
+      <p class="fine"><a href="faq.html#pro">Qu'est-ce que Pro ?</a> · <a href="terms.html">Conditions d'utilisation</a></p>
+    </div>
+  </section>
+
   <section id="livelox" class="livelox">
     <div class="wrap">
       <a class="lx-logo" href="https://www.livelox.com" target="_blank" rel="noopener"><img src="../assets/partners/livelox-logo-white.svg" width="119" height="36" alt="Livelox"></a>
@@ -345,6 +383,7 @@
         </div>
       </div>
       <p class="fine">Seules les données publiques des parcours sont téléchargées. Livelox est une marque de son propriétaire ; VirtuO est une appli indépendante, pas un produit Livelox.</p>
+      <p class="fine">VirtuO figure sur la <a href="https://www.livelox.com/documentation/Partners" target="_blank" rel="noopener">page des partenaires Livelox</a>.</p>
     </div>
   </section>
 
@@ -416,7 +455,7 @@
     </p>
   </div>
   <div class="wrap row">
-    <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">FAQ</a> · <a href="privacy.html">Confidentialité</a> · <a href="support.html">Support</a></span>
+    <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">FAQ</a> · <a href="privacy.html">Confidentialité</a> · <a href="terms.html">Conditions d'utilisation</a> · <a href="support.html">Support</a></span>
     <span>
       iPhone et Apple Watch sont des marques d'Apple Inc. ; Android et Google Play sont des marques de Google LLC. Livelox, OCAD et Purple Pen sont des marques ou des noms commerciaux de leurs propriétaires respectifs. IOF XML est un format de données de la Fédération internationale de course d'orientation (IOF). VirtuO est une appli indépendante et n'est pas un produit de ces entreprises. Le logo Livelox est utilisé avec l'autorisation de Livelox.
     </span>

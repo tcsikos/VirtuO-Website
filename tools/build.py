@@ -5,7 +5,7 @@
 
 Reads tools/templates/*.html (+ partials/) and i18n/<lang>.json and writes the
 finished static pages:
-    English  -> /index.html, /privacy.html, /support.html
+    English  -> /index.html, /privacy.html, /terms.html, /support.html
     others   -> /<lang>/index.html, /<lang>/privacy.html, /<lang>/support.html
 The generated HTML is committed too (GitHub Pages serves it as is).
 
@@ -26,7 +26,7 @@ TPL = os.path.join(ROOT, "tools", "templates")
 PARTIALS = os.path.join(TPL, "partials")
 I18N = os.path.join(ROOT, "i18n")
 SITE = "https://virtuo.run"
-PAGES = ["index", "faq", "beta", "privacy", "support", "livelox"]
+PAGES = ["index", "faq", "beta", "privacy", "terms", "support", "livelox"]
 
 # code, own-language name, short code shown in the button, og:locale
 LANGS = [

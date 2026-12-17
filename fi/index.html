@@ -183,6 +183,17 @@
     .scene img { border-radius: 14px 14px 0 0; }
     section { padding: 44px 0; }
   }
+
+  /* Ingyenes / Pro */
+  .plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .plan-pro { border: 2px solid var(--orange); }
+  .plan h3 { margin: 0 0 10px; font-size: 20px; }
+  .plan ul { margin: 0; padding-left: 20px; color: var(--ink); }
+  .plan li { margin: 6px 0; }
+  .pro .fine { color: var(--muted); font-size: 14.5px; margin: 16px 0 0; }
+  .livelox .fine a { color: #fff; }
+  @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -320,6 +331,33 @@
     </div>
   </section>
 
+  <section id="pro" class="alt pro">
+    <div class="wrap">
+      <h2>Ilmainen ja Pro</h2>
+      <p class="sub">Sovellus on ilmainen. VirtuO Pro on kertaluonteinen osto lisäominaisuuksille: ei tilausta, ei vanhenemista, ja se voidaan palauttaa uudelle puhelimelle.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Ilmainen, ikuisesti</h3>
+          <ul><li>Ratojen juokseminen puhelimella</li>
+<li>Ratatiedostojen tuonti (IOF XML, GPX)</li>
+<li>Tulokset, välitulokset ja historia</li>
+<li>Ensimmäiset 5 Livelox-ratatuontia</li></ul>
+        </div>
+        <div class="plan plan-pro">
+          <h3>VirtuO Pro</h3>
+          <ul><li>Juoksu Apple Watchilla ilman puhelinta</li>
+<li>Garmin-sovellus ja ratojen lähetys (Garmin-sovellus tulossa)</li>
+<li>Ratamuokkain</li>
+<li>Ratojen jakaminen</li>
+<li>Rajaton Livelox-tuonti</li>
+<li>Tulevat Pro-ominaisuudet</li></ul>
+        </div>
+      </div>
+      <p class="fine">Kertaluonteinen osto App Storessa tai Google Playssa, esim. 1 990 Ft / 6,99 €. Tarkan hinnan näyttää kauppa, ja se voi vaihdella maittain.</p>
+      <p class="fine"><a href="faq.html#pro">Mikä on Pro?</a> · <a href="terms.html">Käyttöehdot</a></p>
+    </div>
+  </section>
+
   <section id="livelox" class="livelox">
     <div class="wrap">
       <a class="lx-logo" href="https://www.livelox.com" target="_blank" rel="noopener"><img src="../assets/partners/livelox-logo-white.svg" width="119" height="36" alt="Livelox"></a>
@@ -345,6 +383,7 @@
         </div>
       </div>
       <p class="fine">Vain julkiset ratatiedot ladataan. Livelox on omistajansa tavaramerkki; VirtuO on itsenäinen sovellus, ei Livelox-tuote.</p>
+      <p class="fine">VirtuO on mukana <a href="https://www.livelox.com/documentation/Partners" target="_blank" rel="noopener">Livelox-kumppanisivulla</a>.</p>
     </div>
   </section>
 
@@ -416,7 +455,7 @@
     </p>
   </div>
   <div class="wrap row">
-    <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">UKK</a> · <a href="privacy.html">Tietosuoja</a> · <a href="support.html">Tuki</a></span>
+    <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">UKK</a> · <a href="privacy.html">Tietosuoja</a> · <a href="terms.html">Käyttöehdot</a> · <a href="support.html">Tuki</a></span>
     <span>
       iPhone ja Apple Watch ovat Apple Inc:n tavaramerkkejä; Android ja Google Play ovat Google LLC:n tavaramerkkejä. Livelox, OCAD ja Purple Pen ovat niiden omistajien tavaramerkkejä tai kauppanimiä. IOF XML on Kansainvälisen suunnistusliiton (IOF) tiedostomuoto. VirtuO on itsenäinen sovellus, eikä se ole näiden yritysten tuote. Livelox-logoa käytetään Liveloxin luvalla.
     </span>

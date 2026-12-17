@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- DRAFT: terms of use written for the owner to review before publishing; not legal advice, no lawyer has checked it. -->
+<html lang="{{$lang}}" class="no-js">
+<head>
+{{>head.html}}
+<style>
+{{>css-base.css}}
+{{>css-picker.css}}
+{{>css-doc.css}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="{{$root}}assets/icon.png" alt="">VirtuO</a>
+    {{>picker.html}}
+  </div>
+</header>
+
+<main class="page wrap">
+<div class="doc">
+<h1>{{terms.title}}</h1>
+<p class="meta">{{terms.meta}}</p>
+<p class="sub">{{terms.sub}}</p>
+
+<h2>{{terms.h-app}}</h2>
+<p>{{terms.p-app}}</p>
+
+<h2>{{terms.h-pro}}</h2>
+<p>{{terms.p-pro}}</p>
+<ul>{{terms.l-pro}}</ul>
+
+<h2>{{terms.h-pay}}</h2>
+<p>{{terms.p-pay}}</p>
+
+<h2>{{terms.h-safety}}</h2>
+<p>{{terms.p-safety}}</p>
+
+<h2>{{terms.h-content}}</h2>
+<p>{{terms.p-content}}</p>
+
+<h2>{{terms.h-asis}}</h2>
+<p>{{terms.p-asis}}</p>
+
+<h2>{{terms.h-law}}</h2>
+<p>{{terms.p-law}}</p>
+</main>
+
+{{>footer-doc.html}}
+
+{{>picker.js}}
+</body>
+</html>

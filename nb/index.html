@@ -183,6 +183,17 @@
     .scene img { border-radius: 14px 14px 0 0; }
     section { padding: 44px 0; }
   }
+
+  /* Ingyenes / Pro */
+  .plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .plan-pro { border: 2px solid var(--orange); }
+  .plan h3 { margin: 0 0 10px; font-size: 20px; }
+  .plan ul { margin: 0; padding-left: 20px; color: var(--ink); }
+  .plan li { margin: 6px 0; }
+  .pro .fine { color: var(--muted); font-size: 14.5px; margin: 16px 0 0; }
+  .livelox .fine a { color: #fff; }
+  @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -320,6 +331,33 @@
     </div>
   </section>
 
+  <section id="pro" class="alt pro">
+    <div class="wrap">
+      <h2>Gratis og Pro</h2>
+      <p class="sub">Appen er gratis. VirtuO Pro er et engangskjøp for tilleggsfunksjonene: ingen abonnement, ingen utløpsdato, og det kan gjenopprettes på en ny telefon.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Gratis, for alltid</h3>
+          <ul><li>Løpe løyper med telefonen</li>
+<li>Importere løypefiler (IOF XML, GPX)</li>
+<li>Resultater, mellomtider, historikk</li>
+<li>De 5 første Livelox-løypeimportene dine</li></ul>
+        </div>
+        <div class="plan plan-pro">
+          <h3>VirtuO Pro</h3>
+          <ul><li>Løping på Apple Watch uten telefon</li>
+<li>Garmin-klokkeapp og sending av løyper (Garmin-appen kommer snart)</li>
+<li>Løyperedigerer</li>
+<li>Deling av løyper</li>
+<li>Ubegrenset Livelox-import</li>
+<li>Kommende Pro-funksjoner</li></ul>
+        </div>
+      </div>
+      <p class="fine">Engangskjøp i App Store eller Google Play, f.eks. 1 990 Ft / 6,99 €. Den nøyaktige prisen vises i butikken og kan variere mellom land.</p>
+      <p class="fine"><a href="faq.html#pro">Hva er Pro?</a> · <a href="terms.html">Vilkår for bruk</a></p>
+    </div>
+  </section>
+
   <section id="livelox" class="livelox">
     <div class="wrap">
       <a class="lx-logo" href="https://www.livelox.com" target="_blank" rel="noopener"><img src="../assets/partners/livelox-logo-white.svg" width="119" height="36" alt="Livelox"></a>
@@ -345,6 +383,7 @@
         </div>
       </div>
       <p class="fine">Det er bare offentlige løypedata som lastes ned. Livelox er et varemerke for eieren; VirtuO er en uavhengig app, ikke et Livelox-produkt.</p>
+      <p class="fine">VirtuO står på <a href="https://www.livelox.com/documentation/Partners" target="_blank" rel="noopener">Livelox sin partnerside</a>.</p>
     </div>
   </section>
 
@@ -416,7 +455,7 @@
     </p>
   </div>
   <div class="wrap row">
-    <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">FAQ</a> · <a href="privacy.html">Personvern</a> · <a href="support.html">Støtte</a></span>
+    <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">FAQ</a> · <a href="privacy.html">Personvern</a> · <a href="terms.html">Vilkår for bruk</a> · <a href="support.html">Støtte</a></span>
     <span>
       iPhone og Apple Watch er varemerker for Apple Inc.; Android og Google Play er varemerker for Google LLC. Livelox, OCAD og Purple Pen er varemerker eller merkenavn for sine respektive eiere. IOF XML er et dataformat for International Orienteering Federation (IOF). VirtuO er en uavhengig app og ikke et produkt fra disse selskapene. Livelox-logoen brukes med tillatelse fra Livelox.
     </span>

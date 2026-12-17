@@ -183,6 +183,17 @@
     .scene img { border-radius: 14px 14px 0 0; }
     section { padding: 44px 0; }
   }
+
+  /* Ingyenes / Pro */
+  .plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .plan-pro { border: 2px solid var(--orange); }
+  .plan h3 { margin: 0 0 10px; font-size: 20px; }
+  .plan ul { margin: 0; padding-left: 20px; color: var(--ink); }
+  .plan li { margin: 6px 0; }
+  .pro .fine { color: var(--muted); font-size: 14.5px; margin: 16px 0 0; }
+  .livelox .fine a { color: #fff; }
+  @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -320,6 +331,33 @@
     </div>
   </section>
 
+  <section id="pro" class="alt pro">
+    <div class="wrap">
+      <h2>Ingyenes és Pro</h2>
+      <p class="sub">Az app ingyenes. A VirtuO Pro egyszeri vásárlás az extrákért: nincs előfizetés, nincs lejárat, és új telefonon visszaállítható.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Ingyenes, örökre</h3>
+          <ul><li>Pályák lefutása telefonnal</li>
+<li>Pályafájlok importálása (IOF XML, GPX)</li>
+<li>Eredmények, részidők, előzmények</li>
+<li>Az első 5 Livelox-pálya importja</li></ul>
+        </div>
+        <div class="plan plan-pro">
+          <h3>VirtuO Pro</h3>
+          <ul><li>Futás Apple Watch-on, telefon nélkül</li>
+<li>Garmin óra-app és pályaküldés (a Garmin-app hamarosan jön)</li>
+<li>Pályaszerkesztő</li>
+<li>Pályák megosztása</li>
+<li>Korlátlan Livelox-import</li>
+<li>Jövőbeli Pro-funkciók</li></ul>
+        </div>
+      </div>
+      <p class="fine">Egyszeri vásárlás az App Store-ban vagy a Google Playen, pl. 1 990 Ft / 6,99 €. A pontos árat az áruház mutatja, és országonként eltérhet.</p>
+      <p class="fine"><a href="faq.html#pro">Mi az a Pro?</a> · <a href="terms.html">Felhasználási feltételek</a></p>
+    </div>
+  </section>
+
   <section id="livelox" class="livelox">
     <div class="wrap">
       <a class="lx-logo" href="https://www.livelox.com" target="_blank" rel="noopener"><img src="../assets/partners/livelox-logo-white.svg" width="119" height="36" alt="Livelox"></a>
@@ -345,6 +383,7 @@
         </div>
       </div>
       <p class="fine">Csak a nyilvános pályaadatokat töltjük le. A Livelox név a jogtulajdonosáé; a VirtuO független alkalmazás, nem a Livelox terméke.</p>
+      <p class="fine">A VirtuO szerepel a <a href="https://www.livelox.com/documentation/Partners" target="_blank" rel="noopener">Livelox Partners oldalán</a>.</p>
     </div>
   </section>
 
@@ -416,7 +455,7 @@
     </p>
   </div>
   <div class="wrap row">
-    <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">GYIK</a> · <a href="privacy.html">Adatvédelem</a> · <a href="support.html">Támogatás</a></span>
+    <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">GYIK</a> · <a href="privacy.html">Adatvédelem</a> · <a href="terms.html">Felhasználási feltételek</a> · <a href="support.html">Támogatás</a></span>
     <span>
       Az iPhone és az Apple Watch az Apple Inc., az Android és a Google Play a Google LLC védjegye. A Livelox, az OCAD és a Purple Pen a jogtulajdonosaik védjegyei, illetve márkanevei. Az IOF XML a Nemzetközi Tájfutó Szövetség (IOF) adatformátuma. A VirtuO független alkalmazás, nem ezeknek a cégeknek a terméke. A Livelox logót a Livelox engedélyével használjuk.
     </span>
