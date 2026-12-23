@@ -120,10 +120,11 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 #bases button{min-height:38px;padding:6px 14px;font-size:.92rem;border:0;border-radius:7px;color:var(--muted);background:transparent}
 #bases button[aria-checked=true]{background:var(--mint);color:var(--green)}
 #bases>div{display:flex;gap:2px;border-left:1px solid var(--line);padding-left:3px}
-#bases #geo{color:var(--green)}
+#bases #geo{color:var(--green);display:grid;place-items:center;min-width:44px;padding:6px}
 .leaflet-touch .leaflet-bar,.leaflet-bar{border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden;box-shadow:0 1px 3px rgba(20,58,45,.12)!important}
 .leaflet-left .leaflet-control{margin-left:18px}.leaflet-top .leaflet-control{margin-top:18px}
 .leaflet-touch .leaflet-bar a,.leaflet-bar a{width:42px;height:42px;line-height:42px;color:var(--ink)}
+.mtlogo img{display:block;width:84px;height:auto}
 #pickbar{position:absolute;left:18px;right:18px;bottom:26px;max-width:620px;margin:0 auto;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--deep);color:#fff;font-weight:550;font-size:.92rem;line-height:1.25;padding:7px 8px 7px 14px;border-radius:11px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #pickbar button{min-height:40px;padding:6px 12px;background:transparent;color:#fff;border-color:#6B8A7D}
 #pickbar button.primary{background:#fff;color:var(--green);border-color:#fff}
@@ -165,10 +166,10 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 <div id="mapwrap">
 <div id="map" role="application" aria-label="Térkép"></div>
 <div class="noprint" id="bases">
-<button type="button" id="geo" title="A rajt a mostani helyzetedre kerül">Helyzetem</button>
+<button type="button" id="geo" aria-label="Helyzetem" title="Helyzetem: a rajt a mostani helyedre kerül"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>
 <div role="radiogroup" aria-label="Térkép fajtája">
 <button type="button" role="radio" data-base="std" aria-checked="true">Alap</button>
-<button type="button" role="radio" data-base="sat" aria-checked="false">Műhold</button>
+<button type="button" role="radio" data-base="sat" aria-checked="false" hidden>Műhold</button>
 <button type="button" role="radio" data-base="topo" aria-checked="false">Topo</button>
 </div>
 </div>
@@ -263,7 +264,7 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 <p class="note"><strong>A futáshoz nyomtatott térkép kell.</strong> Letöltés → Térkép (PDF), majd nyomtatás.</p>
 <p class="note"><strong>Szerkesztés:</strong> a pontokat a térképen húzással teheted arrébb. A sorrendhez húzd a listában a pont számát fel vagy le. Egy sorra koppintva a pont kódja is átírható, és a pont törölhető.</p>
 <p class="note"><strong>Telefonon:</strong> Letöltés → Megnyitás a VirtuO-ban (VirtuO 1.0 (9)-től). Ha nem nyílik meg, frissítsd az appot, vagy töltsd le a pályafájlt (.xml), és a VirtuO-ban: Pályák → + → Fájl import.</p>
-<p class="note">A környék útjait az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék kell, nem a pontos rajt. A település nevéhez az OpenStreetMap Nominatim szolgáltatása a rajt kb. 1 km-re kerekített helyét kapja meg (ha a rajt a területen kívül van, akkor az első pontét). A Műhold (Esri) és a Topo (OpenTopoMap) képeit csak akkor töltjük le, ha arra váltasz; ilyenkor a szolgáltató látja, melyik környéket nézed. A nyomtatható PDF mindig az Alap térképpel készül. Mást nem küldünk el.</p>
+<p class="note">A környék útjait az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék kell, nem a pontos rajt. A település nevéhez az OpenStreetMap Nominatim szolgáltatása a rajt kb. 1 km-re kerekített helyét kapja meg (ha a rajt a területen kívül van, akkor az első pontét). A Műhold (MapTiler) és a Topo (OpenTopoMap) képeit csak akkor töltjük le, ha arra váltasz; ilyenkor a szolgáltató látja, melyik környéket nézed. A nyomtatható PDF mindig az Alap térképpel készül. Mást nem küldünk el.</p>
 </details>
 </div>
 
@@ -779,7 +780,7 @@ async function build(ctx,len,n,seed,data){
 var map=L.map('map',{scrollWheelZoom:true,maxZoom:19}).setView([47.5,19.05],7);
 // Alaptérkép: OpenFreeMap vektoros térkép (ösvényekkel). Ha nem tölthető be, OpenStreetMap csempék.
 var OSMATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> közreműködők';
-// Térképváltó: Alap (OpenFreeMap, vektoros), Műhold (Esri), Topo (OpenTopoMap, szintvonalakkal).
+// Térképváltó: Alap (OpenFreeMap, vektoros), Műhold (MapTiler), Topo (OpenTopoMap, szintvonalakkal).
 var baseName='std',baseLayer=null,baseMade={},BASE_KEY='vo-pt-base';
 function makeStd(){
   return (async function(){
@@ -801,16 +802,35 @@ function makeTiles(url,native,attr){
   l.on('tileerror',function(){if(++bad===4&&!good&&baseLayer===l)mstatus('Ez a térkép most nem tölthető be. Válts vissza az Alap térképre.',true)});
   return Promise.resolve(l);
 }
+// MapTiler-kulcs a műholdképhez. Böngészőben látszó kulcs: a MapTiler-fiókban csak a virtuo.run oldalra legyen engedélyezve.
+// Amíg üres, a Műhold gomb nem látszik.
+var MAPTILER_KEY='J8OT1eW3crR29ekXZROz';
+document.querySelector('[data-base=sat]').hidden=!MAPTILER_KEY;
+async function makeSat(){
+  var tj=await fetchT('https://api.maptiler.com/tiles/satellite-v2/tiles.json?key='+encodeURIComponent(MAPTILER_KEY),15000,'json'),url=tj.tiles[0];
+  // a csempe mérete (256 vagy 512 képpont) az első képből derül ki
+  var px=await new Promise(function(ok,bad){var im=new Image();im.onload=function(){ok(im.naturalWidth)};im.onerror=function(){bad(new Error('csempe'))};im.src=url.replace('{z}',0).replace('{x}',0).replace('{y}',0)}),big=px>=512?1:0;
+  var l=await makeTiles(url,Math.min(19,(tj.maxzoom||20)+big),'<a href="https://www.maptiler.com/copyright/">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a>');
+  if(big){l.options.tileSize=512;l.options.zoomOffset=-1}
+  // az ingyenes csomaghoz a logónak látszania kell
+  var logo=L.control({position:'topleft'});
+  logo.onAdd=function(){var a=L.DomUtil.create('a','mtlogo');a.href='https://www.maptiler.com';a.innerHTML='<img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler">';return a};
+  l.on('add',function(){logo.addTo(map)});l.on('remove',function(){logo.remove()});
+  return l;
+}
 var BASES={
   std:makeStd,
-  sat:function(){return makeTiles('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',18,'Műholdkép: Esri, Maxar, Earthstar Geographics és a GIS-közösség')},
+  sat:makeSat,
   topo:function(){return makeTiles('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',17,OSMATTR+', SRTM | &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)')}
 };
 async function setBase(n){
+  if(n==='sat'&&!MAPTILER_KEY)n='std';
   baseName=n;
   document.querySelectorAll('#bases [data-base]').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.base===n))});
   try{localStorage.setItem(BASE_KEY,n)}catch(e){}
-  var l=await (baseMade[n]||(baseMade[n]=BASES[n]()));
+  var l;
+  try{l=await (baseMade[n]||(baseMade[n]=BASES[n]()))}
+  catch(e){delete baseMade[n];if(baseName===n){await setBase('std');mstatus('Ez a térkép most nem tölthető be, ezért az Alap térkép látszik.',true)}return}
   if(baseName!==n||baseLayer===l)return; // közben másikra váltott
   if(baseLayer)map.removeLayer(baseLayer);
   baseLayer=l;l.addTo(map);
@@ -819,7 +839,7 @@ async function setBase(n){
 }
 // ha csak a térkép doboza változik (nem az ablak), arról is értesüljön a térkép
 if(window.ResizeObserver)new ResizeObserver(function(){map.invalidateSize({animate:false})}).observe(map.getContainer());
-document.querySelectorAll('#bases [data-base]').forEach(function(b){b.addEventListener('click',function(){setBase(b.dataset.base)})});
+document.querySelectorAll('#bases [data-base]').forEach(function(b){b.addEventListener('click',function(){if($('status').textContent.indexOf('Ez a térkép most')===0)mstatus('');setBase(b.dataset.base)})});
 setTimeout(function(){var n='std';try{n=localStorage.getItem(BASE_KEY)||n}catch(e){}setBase(BASES[n]?n:'std')},0); // a szkript végén fut
 var startMarker=null,courseLayer=L.layerGroup().addTo(map),current=null,start=null;
 function fmtCoord(ll){return ll[0].toFixed(6)+', '+ll[1].toFixed(6)}
@@ -849,7 +869,7 @@ map.on('click',function(e){
 });
 // mi a következő teendő (ha nincs, üres)
 function nextStep(){
-  if(!start)return 'Jelöld ki a rajtot: koppints a térképre, vagy nyomd meg a „Helyzetem” gombot.';
+  if(!start)return 'Jelöld ki a rajtot: koppints a térképre, vagy nyomd meg a célkereszt ikont (Helyzetem).';
   if(outMode&&area&&!fixFirst)return 'Most jelöld ki az első pontot (További beállítások).';
   var far=outMode&&area&&fixFirst?dist(start,fixFirst):0;
   return far>1500?'Figyelem: a rajt légvonalban '+(far/1000).toFixed(1).replace('.',',')+' km-re van az első ponttól – ezt oda és vissza is le kell futni.':'';
@@ -1058,12 +1078,19 @@ $('coord').addEventListener('change',function(){
 function locate(ok,st){
   if(!navigator.geolocation){st('A böngésződ nem tud helyet meghatározni.',true);return}
   st('Helyzet keresése…');
-  navigator.geolocation.getCurrentPosition(function(p){ok([p.coords.latitude,p.coords.longitude])},function(e){
+  var good=function(p){ok([p.coords.latitude,p.coords.longitude])};
+  // ha a pontos (GPS) helymeghatározás nem megy, még egyszer megpróbáljuk a hálózat alapján (gépen sokszor csak ez van)
+  navigator.geolocation.getCurrentPosition(good,function(e){
+    if(e&&e.code===1){fail(e);return}
+    st('Még keresem a helyzetedet…');
+    navigator.geolocation.getCurrentPosition(good,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  function fail(e){
     var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
     if(e&&e.code===1)st(ios?'A böngésző nem kapott engedélyt a helyzetedhez. iPhone-on: Beállítások → Adatvédelem és biztonság → Helymeghatározás → legyen bekapcsolva, és a böngésződnél (Safari-webhelyek vagy Chrome) „App használata közben”. Utána töltsd újra az oldalt.':'A böngésző nem kapott engedélyt a helyzetedhez. Engedélyezd a helymeghatározást ennek az oldalnak (a címsor melletti ikonnál vagy a telefon beállításaiban), majd próbáld újra.',true);
     else if(e&&e.code===3)st('Nem sikerült időben meghatározni a helyzetedet. Menj szabad ég alá, és próbáld újra – vagy koppints a térképen a rajt helyére.',true);
-    else st('A helyzeted most nem érhető el. Koppints a térképen a rajt helyére.',true);
-  },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+    else st('A készüléked most nem adta meg a helyzetedet. '+(ios?'Nézd meg: Beállítások → Adatvédelem és biztonság → Helymeghatározás.':/Macintosh/.test(navigator.userAgent)?'Macen nézd meg: Rendszerbeállítások → Adatvédelem és biztonság → Helymeghatározás – legyen bekapcsolva, a böngésződnél is. Utána indítsd újra a böngészőt.':'Nézd meg, hogy be van-e kapcsolva a helymeghatározás.')+' Addig koppints a térképen a rajt helyére.',true);
+  }
 }
 $('geo').addEventListener('click',function(){locate(function(c){panel('start',false);map.setView(c,16);mstatus('');newStart(c)},mstatus)});
 // üzenet a sáv alján, a főgomb felett (ott mindig látszik)
@@ -1352,7 +1379,7 @@ function netLen(data,a,b,shortest){ // shortest: a legrövidebb út; különben 
 }
 async function generate(newSeed){
   if(busy)return;
-  if(!start){status('Előbb jelöld ki a rajtot: „Helyzetem”, vagy koppints a térképre.',true);return}
+  if(!start){status('Előbb jelöld ki a rajtot: koppints a térképre, vagy nyomd meg a célkereszt ikont (Helyzetem).',true);return}
   var len=parseFloat($('len').value),n=parseInt($('cnt').value,10);
   if(!(len>=0.5&&len<=15)){status('A pályahossz 0,5 és 15 km között legyen.',true);return}
   if(!(n>=3&&n<=25)){status('A pontszám 3 és 25 között legyen.',true);return}
@@ -1415,7 +1442,7 @@ $('make').addEventListener('click',function(){generate(true)});
 // kézi rajzolás: üres pálya a rajtból, rögtön szerkesztő módban
 $('manual').addEventListener('click',async function(){
   if(busy)return;
-  if(!start){status('Előbb jelöld ki a rajtot: „Helyzetem”, vagy koppints a térképre.',true);return}
+  if(!start){status('Előbb jelöld ki a rajtot: koppints a térképre, vagy nyomd meg a célkereszt ikont (Helyzetem).',true);return}
   busy=true;$('make').disabled=$('manual').disabled=true;
   try{
     status('Utak lekérése…');var data=null;
