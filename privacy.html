@@ -77,7 +77,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (max-width: 760px) { html { scroll-padding-top: 100px; } }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -91,7 +92,7 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
   /* fejléc */
-  header { border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 0 16px; flex-wrap: wrap; }
   .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
   .nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
@@ -188,7 +189,7 @@
 <main class="page wrap">
 <div class="doc">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective date: 2026-12-02 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
+<p class="meta">Effective date: 2026-12-22 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
 <p class="sub"><strong>In short:</strong> no account, no ads, no tracking, and we sell no data. Your courses and runs stay on your own device.</p>
 
 <h2>Who is responsible</h2>
@@ -212,6 +213,9 @@
 <li><strong>Saving to Garmin Connect:</strong> by default the run is saved as an activity in your own Garmin Connect account (route, heart rate, laps, plus the control numbers and codes). You can switch this off in the watch app settings ("Save to Garmin Connect"). It is then stored by Garmin, not by VirtuO.</li>
 <li><strong>Phone and watch:</strong> courses go from the VirtuO phone app to the watch, and the result of a run (times, distance, total climb; no route and no heart rate) goes back, through Garmin's own channel (the Garmin Connect / Connect IQ phone app). VirtuO has no server and receives none of this. For Garmin Connect and the Connect IQ Store, Garmin's own privacy policy applies: <a href="https://www.garmin.com/en-US/privacy/connect/" target="_blank" rel="noopener">Garmin privacy policy</a>.</li>
 <li><strong>On the watch:</strong> courses (up to 10), settings and up to 5 runs not yet sent to the phone are stored on the watch. Deleting the app from the watch removes them. Activities saved to Garmin Connect stay there until you delete them in Garmin Connect.</li></ul>
+
+<h2>Map background</h2>
+<p>The map under your courses is downloaded from the internet: from the <a href="https://opentopomap.org/about">OpenTopoMap</a> server or, if that is unavailable, from <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> on Android and from <a href="https://www.apple.com/legal/privacy/">Apple</a> on iPhone. The server that provides the map sees your phone's IP address, the app name and version, and which area you request. We do not send it your name, your courses, your runs or your GPS position. Downloaded map pieces are kept on your phone temporarily so they need not be downloaded again.</p>
 
 <h2>Livelox</h2>
 <p>Signing in to Livelox is optional. You sign in on Livelox's own page (OAuth), and VirtuO never sees your password. The sign-in token is kept in the device keychain (iPhone) or secure storage (Android Keystore). Only public course data is downloaded. Livelox has its own privacy policy.</p>

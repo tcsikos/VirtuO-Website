@@ -54,7 +54,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (max-width: 760px) { html { scroll-padding-top: 100px; } }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -68,7 +69,7 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
   /* fejléc */
-  header { border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 0 16px; flex-wrap: wrap; }
   .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
   .nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
@@ -165,7 +166,7 @@
 <main class="page wrap">
 <div class="doc">
 <h1>Politique de confidentialité</h1>
-<p class="meta">Date d'effet : 2026-12-02 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
+<p class="meta">Date d'effet : 2026-12-22 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
 <p class="sub"><strong>En bref :</strong> pas de compte, pas de publicité, pas de suivi, et nous ne vendons aucune donnée. Tes parcours et tes courses restent sur ton propre appareil.</p>
 
 <h2>Qui est responsable ?</h2>
@@ -189,6 +190,9 @@
 <li><strong>Enregistrement dans Garmin Connect :</strong> par défaut, la course est enregistrée comme activité dans ton propre compte Garmin Connect (tracé, fréquence cardiaque, tours, ainsi que les numéros et codes des postes). Tu peux le désactiver dans les réglages de l'application de la montre (« Enregistrer dans Garmin Connect »). Ces données sont alors conservées par Garmin, pas par VirtuO.</li>
 <li><strong>Téléphone et montre :</strong> les parcours vont de l'application VirtuO du téléphone vers la montre, et le résultat d'une course (temps, distance, dénivelé positif total ; sans tracé ni fréquence cardiaque) revient par le canal propre à Garmin (l'application téléphone Garmin Connect / Connect IQ). VirtuO n'a pas de serveur et ne reçoit rien de tout cela. Pour Garmin Connect et le Connect IQ Store, la politique de confidentialité de Garmin s'applique : <a href="https://www.garmin.com/en-US/privacy/connect/" target="_blank" rel="noopener">politique de confidentialité de Garmin</a>.</li>
 <li><strong>Sur la montre :</strong> les parcours (jusqu'à 10), les réglages et jusqu'à 5 courses pas encore envoyées au téléphone sont stockés sur la montre. Supprimer l'application de la montre les efface. Les activités enregistrées dans Garmin Connect y restent jusqu'à ce que tu les supprimes dans Garmin Connect.</li></ul>
+
+<h2>Fond de carte</h2>
+<p>La carte affichée sous tes parcours est téléchargée depuis Internet : depuis le serveur <a href="https://opentopomap.org/about">OpenTopoMap</a> ou, s'il est indisponible, depuis <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> sur Android et <a href="https://www.apple.com/legal/privacy/">Apple</a> sur iPhone. Le serveur de cartes voit l'adresse IP de ton téléphone, le nom et la version de l'app, ainsi que la zone demandée. Nous ne lui envoyons ni ton nom, ni tes parcours, ni tes courses, ni ta position GPS. Les morceaux de carte téléchargés restent temporairement sur ton téléphone pour éviter de les télécharger à nouveau.</p>
 
 <h2>Livelox</h2>
 <p>La connexion à Livelox est facultative. Tu te connectes sur la page de Livelox (OAuth), et VirtuO ne voit jamais ton mot de passe. Le jeton de connexion reçu est conservé dans le trousseau de l'appareil (iPhone) ou dans le stockage sécurisé (Android Keystore). Seules les données publiques des parcours sont téléchargées. Livelox a sa propre politique de confidentialité.</p>

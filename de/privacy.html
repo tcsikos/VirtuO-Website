@@ -54,7 +54,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (max-width: 760px) { html { scroll-padding-top: 100px; } }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -68,7 +69,7 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
   /* fejléc */
-  header { border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 0 16px; flex-wrap: wrap; }
   .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
   .nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
@@ -165,7 +166,7 @@
 <main class="page wrap">
 <div class="doc">
 <h1>Datenschutzerklärung</h1>
-<p class="meta">Gültig ab: 2026-12-02 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
+<p class="meta">Gültig ab: 2026-12-22 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
 <p class="sub"><strong>Kurz gesagt:</strong> kein Konto, keine Werbung, kein Tracking, und wir verkaufen keine Daten. Deine Bahnen und Läufe bleiben auf deinem eigenen Gerät.</p>
 
 <h2>Wer ist verantwortlich?</h2>
@@ -189,6 +190,9 @@
 <li><strong>Speichern in Garmin Connect:</strong> Standardmäßig wird der Lauf als Aktivität in deinem eigenen Garmin-Connect-Konto gespeichert (Route, Puls, Runden sowie Postennummern und -codes). Das kannst du in den Einstellungen der Uhr-App ausschalten („In Garmin Connect speichern“). Diese Daten speichert dann Garmin, nicht VirtuO.</li>
 <li><strong>Handy und Uhr:</strong> Die Bahnen gehen von der VirtuO-Handy-App auf die Uhr, das Ergebnis eines Laufs (Zeiten, Distanz, Höhenmeter; ohne Route und ohne Puls) geht zurück – über Garmins eigenen Kanal (die Handy-App Garmin Connect / Connect IQ). VirtuO hat keinen Server und erhält nichts davon. Für Garmin Connect und den Connect IQ Store gilt Garmins eigene Datenschutzerklärung: <a href="https://www.garmin.com/en-US/privacy/connect/" target="_blank" rel="noopener">Garmin-Datenschutzerklärung</a>.</li>
 <li><strong>Auf der Uhr:</strong> Bahnen (bis zu 10), Einstellungen und bis zu 5 noch nicht ans Handy gesendete Läufe werden auf der Uhr gespeichert. Löschst du die App von der Uhr, verschwinden sie. In Garmin Connect gespeicherte Aktivitäten bleiben dort, bis du sie in Garmin Connect löschst.</li></ul>
+
+<h2>Kartenhintergrund</h2>
+<p>Die Karte unter deinen Bahnen wird aus dem Internet geladen: vom Server von <a href="https://opentopomap.org/about">OpenTopoMap</a> oder, falls dieser nicht erreichbar ist, unter Android von <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> und auf dem iPhone von <a href="https://www.apple.com/legal/privacy/">Apple</a>. Der Kartenserver sieht die IP-Adresse deines Telefons, Name und Version der App und welches Gebiet du abrufst. Deinen Namen, deine Bahnen, deine Läufe und deine GPS-Position senden wir ihm nicht. Geladene Kartenteile bleiben vorübergehend auf deinem Telefon, damit sie nicht erneut geladen werden müssen.</p>
 
 <h2>Livelox</h2>
 <p>Die Anmeldung bei Livelox ist optional. Du meldest dich auf der eigenen Seite von Livelox an (OAuth), und VirtuO sieht dein Passwort nie. Das erhaltene Anmelde-Token wird im Schlüsselbund des Geräts (iPhone) bzw. im sicheren Speicher (Android Keystore) abgelegt. Es werden nur öffentliche Bahndaten heruntergeladen. Livelox hat eine eigene Datenschutzerklärung.</p>

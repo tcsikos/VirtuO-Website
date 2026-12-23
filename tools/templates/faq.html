@@ -15,10 +15,10 @@
     <a class="brand" href="index.html"><img src="{{$root}}assets/icon.png" alt="">VirtuO</a>
     <div class="links">
       <a class="hide-m" href="index.html#how">{{index.how-it-works}}</a>
-      <a class="hide-m" href="index.html#features">{{index.features}}</a>
       <a href="index.html#livelox">Livelox</a>
+      <a class="hide-m" href="index.html#pro">{{index.pro-title}}</a>
       <a href="faq.html" aria-current="page">{{common.faq}}</a>
-      <a class="cta" href="beta.html">{{index.get-the-app}}</a>
+      <a class="cta" href="index.html#get">{{index.download}}</a>
     </div>
     {{>picker.html}}
   </div>
@@ -73,5 +73,6 @@
 {{>footer-doc.html}}
 
 {{>picker.js}}
+<script>(function(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView();}})()</script>
 </body>
 </html>

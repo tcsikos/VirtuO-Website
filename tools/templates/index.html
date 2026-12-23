@@ -15,38 +15,59 @@
     <a class="brand" href="#top"><img src="{{$root}}assets/icon.png" alt="">VirtuO</a>
     <div class="links">
       <a class="hide-m" href="#how">{{index.how-it-works}}</a>
-      <a class="hide-m" href="#features">{{index.features}}</a>
       <a href="#livelox">Livelox</a>
+      <a class="hide-m" href="#pro">{{index.pro-title}}</a>
       <a href="faq.html">{{common.faq}}</a>
-      <a class="cta" href="beta.html">{{index.get-the-app}}</a>
+      <a class="cta" href="#get">{{index.download}}</a>
     </div>
     {{>picker.html}}
   </div>
 </header>
 
 <main id="top">
-  <div class="hero wrap">
-    <div class="logo-wrap"><picture>
-      <source media="(prefers-color-scheme: dark)" srcset="{{$root}}assets/logo-dark.png">
-      <img class="logo" src="{{$root}}assets/logo-light.png" alt="VirtuO" width="1759" height="486">
-    </picture></div>
-    <h1>
-      {{index.orienteering-courses-without-the-flags}}
-    </h1>
-    <p class="lead">
-      {{index.download-the-course-from-livelox}}
-    </p>
-    <div class="badges" id="get">
-      <a class="store" href="beta.html"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg><span class="t"><small>{{index.beta-ios-small}}</small><strong>{{index.beta-big}}</strong></span></a>
-      <a class="store" href="beta.html"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10.5 18.5h3M9.5 6h5"/></svg><span class="t"><small>{{index.beta-android-small}}</small><strong>{{index.beta-big}}</strong></span></a>
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <img class="logo" src="{{$root}}assets/logo-dark.png" width="1759" height="486" alt="VirtuO">
+        <p class="platform">iPhone · Apple Watch · Android · Garmin</p>
+        <h1>{{index.orienteering-courses-without-the-flags}}</h1>
+        <p class="lead">
+          {{index.lead}}
+        </p>
+        <div class="badges" id="get">
+          <a class="badge" href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener"><img src="{{$root}}assets/partners/app-store.svg" width="144" height="48" alt="Download on the App Store"></a>
+          <a class="badge" href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener"><img src="{{$root}}assets/partners/google-play.png" width="564" height="168" alt="Get it on Google Play"></a>
+          <a class="badge" href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener"><img src="{{$root}}assets/partners/connect-iq-store.webp" width="556" height="189" alt="{{index.garmin-store-alt|e}}"></a>
+        </div>
+      </div>
+      <div class="product">
+        <div class="dev phone p-map"><img src="{{$root}}assets/hero/android-map.webp" width="480" height="1067" alt="{{index.course-on-the-map|e}} (Android)"></div>
+        <div class="dev phone p-run"><img src="{{$root}}assets/hero/iphone-run.webp" width="480" height="1043" alt="{{index.while-running|e}} (iPhone)"></div>
+        <div class="watch-a"><img src="{{$root}}assets/hero/apple-watch.webp" width="334" height="560" alt="{{index.running-on-apple-watch|e}}"></div>
+        <div class="watch-g"><img src="{{$root}}assets/hero/garmin-watch.webp" width="380" height="560" alt="{{index.running-on-garmin|e}}"></div>
+      </div>
     </div>
   </div>
-  <div class="scene-band"><div class="wrap scene">
-    <picture>
-      <source type="image/webp" srcset="{{$root}}assets/forest-800.webp 800w, {{$root}}assets/forest-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px">
-      <img src="{{$root}}assets/forest-1600.jpg" srcset="{{$root}}assets/forest-800.jpg 800w, {{$root}}assets/forest-1600.jpg 1600w" sizes="(max-width: 1040px) 100vw, 1000px" width="1600" height="900" alt="" fetchpriority="low">
-    </picture>
-  </div></div>
+
+  <section id="devices">
+    <div class="wrap">
+      <h2>{{index.devices-title}}</h2>
+      <div class="devices">
+        <article>
+          <h3>{{index.dev-phone-h}}</h3>
+          <p>{{index.dev-phone-p}}</p>
+        </article>
+        <article>
+          <h3>{{index.dev-apple-h}}</h3>
+          <p>{{index.dev-apple-p}}</p>
+        </article>
+        <article>
+          <h3>{{index.dev-garmin-h}}</h3>
+          <p>{{index.dev-garmin-p}}</p>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <section id="how" class="alt">
     <div class="wrap">
@@ -80,42 +101,52 @@
     </div>
   </section>
 
-  <section id="features">
+  <section id="livelox">
     <div class="wrap">
-      <h2>{{index.features}}</h2>
-      <p class="sub">
-        {{index.made-for-training-by-an}}
-      </p>
-      <div class="features">
-        <div class="feature"><div class="ic">📱</div><div>
-          <h3>{{index.your-phone-with-or-without}}</h3>
-          <p>{{index.works-on-iphone-and-android}}</p>
-        </div></div>
-        <div class="feature"><div class="ic">⌚</div><div>
-          <h3>{{index.dedicated-apple-watch-app}}</h3>
-          <p>{{index.big-easy-to-read-numbers}}</p>
-        </div></div>
-        <div class="feature"><div class="ic">🎯</div><div>
-          <h3>{{index.adjustable-radius}}</h3>
-          <p>{{index.controls-are-punched-within-15}}</p>
-        </div></div>
-        <div class="feature"><div class="ic">🧭</div><div>
-          <h3>{{index.hidden-help}}</h3>
-          <p>{{index.stuck-one-swipe-shows-the}}</p>
-        </div></div>
-        <div class="feature"><div class="ic">⏱️</div><div>
-          <h3>{{index.splits-and-history}}</h3>
-          <p>{{index.every-run-is-saved-with}}</p>
-        </div></div>
-        <div class="feature"><div class="ic">❤️</div><div>
-          <h3>{{index.workout-recording-on-apple-watch}}</h3>
-          <p>{{index.on-apple-watch-if-enabled}}</p>
-        </div></div>
+      <div class="lx-card">
+        <a class="lx-logo" href="https://www.livelox.com" target="_blank" rel="noopener"><img src="{{$root}}assets/partners/livelox-logo-white.svg" width="119" height="36" alt="Livelox"></a>
+        <h2>{{index.lx-title}}</h2>
+        <p>{{index.lx-text}}</p>
+        <a class="lx-more" href="faq.html#livelox-how">{{index.lx-more}}</a>
+      </div>
+      <p class="fine">{{index.livelox-partner}}</p>
+    </div>
+  </section>
+
+  <section id="screens" class="alt">
+    <div class="wrap">
+      <h2>{{index.what-it-looks-like}}</h2>
+      <p class="sub">{{index.screens-sub}}</p>
+      <h3 class="gal-h">iPhone &amp; Apple Watch</h3>
+      <div class="gallery">
+        <figure class="shot"><img src="{{$root}}assets/screens/iphone-livelox.png" width="644" height="1400" loading="lazy" alt="{{index.livelox-import-filters-and-event|e}}">
+          <figcaption>{{index.livelox-import-filters-and-event}}</figcaption></figure>
+        <figure class="shot"><img src="{{$root}}assets/screens/iphone-map.png" width="644" height="1400" loading="lazy" alt="{{index.course-on-the-map|e}}">
+          <figcaption>{{index.course-on-the-map}}</figcaption></figure>
+        <figure class="shot watch"><img src="{{$root}}assets/hero/apple-watch.webp" width="334" height="560" loading="lazy" alt="{{index.running-on-apple-watch|e}}">
+          <figcaption>{{index.running-on-apple-watch}}</figcaption></figure>
+        <figure class="shot"><img src="{{$root}}assets/screens/iphone-help.png" width="646" height="1400" loading="lazy" alt="{{index.help-direction-and-distance|e}}">
+          <figcaption>{{index.help-direction-and-distance}}</figcaption></figure>
+        <figure class="shot"><img src="{{$root}}assets/screens/iphone-lockscreen.jpg" width="646" height="1400" loading="lazy" alt="{{index.the-next-control-and-the|e}}">
+          <figcaption>{{index.on-the-lock-screen-too}}</figcaption></figure>
+      </div>
+      <h3 class="gal-h">Android &amp; Garmin</h3>
+      <div class="gallery">
+        <figure class="shot"><img src="{{$root}}assets/screens/android-livelox.png" width="630" height="1400" loading="lazy" alt="{{index.livelox-import-filters-and-event|e}}">
+          <figcaption>{{index.livelox-import-filters-and-event}}</figcaption></figure>
+        <figure class="shot"><img src="{{$root}}assets/screens/android-map.png" width="630" height="1400" loading="lazy" alt="{{index.course-on-the-map|e}}">
+          <figcaption>{{index.course-on-the-map}}</figcaption></figure>
+        <figure class="shot watch"><img src="{{$root}}assets/hero/garmin-watch.webp" width="380" height="560" loading="lazy" alt="{{index.running-on-garmin|e}}">
+          <figcaption>{{index.running-on-garmin}}</figcaption></figure>
+        <figure class="shot"><img src="{{$root}}assets/screens/android-run.png" width="630" height="1400" loading="lazy" alt="{{index.while-running|e}}">
+          <figcaption>{{index.while-running}}</figcaption></figure>
+        <figure class="shot"><img src="{{$root}}assets/screens/android-arrow.png" width="630" height="1400" loading="lazy" alt="{{index.help-direction-and-distance|e}}">
+          <figcaption>{{index.help-direction-and-distance}}</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <section id="pro" class="alt pro">
+  <section id="pro" class="pro">
     <div class="wrap">
       <h2>{{index.pro-title}}</h2>
       <p class="sub">{{index.pro-sub}}</p>
@@ -131,68 +162,6 @@
       </div>
       <p class="fine">{{index.pro-price}}</p>
       <p class="fine">{{index.pro-links}}</p>
-    </div>
-  </section>
-
-  <section id="livelox" class="livelox">
-    <div class="wrap">
-      <a class="lx-logo" href="https://www.livelox.com" target="_blank" rel="noopener"><img src="{{$root}}assets/partners/livelox-logo-white.svg" width="119" height="36" alt="Livelox"></a>
-      <h2>{{index.re-run-your-races-straight}}</h2>
-      <p class="sub">
-        {{index.no-files-to-hunt-for}}
-      </p>
-      <div class="steps">
-        <div class="step">
-          <div class="num">1</div>
-          <h3>{{index.sign-in}}</h3>
-          <p>{{index.you-sign-in-on-livelox}}</p>
-        </div>
-        <div class="step">
-          <div class="num">2</div>
-          <h3>{{index.event-and-class}}</h3>
-          <p>{{index.search-for-the-event-and}}</p>
-        </div>
-        <div class="step">
-          <div class="num">3</div>
-          <h3>{{index.go}}</h3>
-          <p>{{index.the-course-downloads-with-all}}</p>
-        </div>
-      </div>
-      <p class="fine">{{index.only-public-course-data-is}}</p>
-      <p class="fine">{{index.livelox-partner}}</p>
-    </div>
-  </section>
-
-  <section id="screens">
-    <div class="wrap">
-      <h2>{{index.what-it-looks-like}}</h2>
-      <p class="sub">{{index.screens-from-the-iphone-apple}}</p>
-      <h3 class="gal-h">iPhone &amp; Apple Watch</h3>
-      <div class="gallery">
-        <figure class="shot"><img src="{{$root}}assets/screens/iphone-livelox.png" width="644" height="1400" loading="lazy" alt="{{index.livelox-import-filters-and-event|e}}">
-          <figcaption>{{index.livelox-import-filters-and-event}}</figcaption></figure>
-        <figure class="shot"><img src="{{$root}}assets/screens/iphone-map.png" width="644" height="1400" loading="lazy" alt="{{index.course-on-the-map|e}}">
-          <figcaption>{{index.course-on-the-map}}</figcaption></figure>
-        <figure class="shot"><img src="{{$root}}assets/screens/iphone-run.png" width="644" height="1400" loading="lazy" alt="{{index.while-running|e}}">
-          <figcaption>{{index.while-running}}</figcaption></figure>
-        <figure class="shot"><img src="{{$root}}assets/screens/iphone-help.png" width="646" height="1400" loading="lazy" alt="{{index.help-direction-and-distance|e}}">
-          <figcaption>{{index.help-direction-and-distance}}</figcaption></figure>
-        <figure class="shot"><img src="{{$root}}assets/screens/iphone-lockscreen.jpg" width="646" height="1400" loading="lazy" alt="{{index.the-next-control-and-the|e}}">
-          <figcaption>{{index.on-the-lock-screen-too}}</figcaption></figure>
-        <figure class="shot watch"><img src="{{$root}}assets/screens/watch-run.png" width="416" height="496" loading="lazy" alt="{{index.running-on-apple-watch|e}}">
-          <figcaption>{{index.running-on-apple-watch}}</figcaption></figure>
-      </div>
-      <h3 class="gal-h">Android</h3>
-      <div class="gallery">
-        <figure class="shot"><img src="{{$root}}assets/screens/android-livelox.png" width="630" height="1400" loading="lazy" alt="{{index.livelox-import-filters-and-event|e}}">
-          <figcaption>{{index.livelox-import-filters-and-event}}</figcaption></figure>
-        <figure class="shot"><img src="{{$root}}assets/screens/android-map.png" width="630" height="1400" loading="lazy" alt="{{index.course-on-the-map|e}}">
-          <figcaption>{{index.course-on-the-map}}</figcaption></figure>
-        <figure class="shot"><img src="{{$root}}assets/screens/android-run.png" width="630" height="1400" loading="lazy" alt="{{index.while-running|e}}">
-          <figcaption>{{index.while-running}}</figcaption></figure>
-        <figure class="shot"><img src="{{$root}}assets/screens/android-arrow.png" width="630" height="1400" loading="lazy" alt="{{index.help-direction-and-distance|e}}">
-          <figcaption>{{index.help-direction-and-distance}}</figcaption></figure>
-      </div>
     </div>
   </section>
 

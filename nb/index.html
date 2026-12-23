@@ -54,7 +54,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (max-width: 760px) { html { scroll-padding-top: 100px; } }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -68,7 +69,7 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
   /* fejléc */
-  header { border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 0 16px; flex-wrap: wrap; }
   .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
   .nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
@@ -97,22 +98,62 @@
   .lp-list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 15px; }
   .lp-list a:hover { background: var(--soft); }
   .lp-list a[aria-current="true"] { background: var(--soft); font-weight: 700; }
-  /* nyitó rész */
-  .hero { padding: 64px 0 56px; text-align: center; }
-  .scene-band { background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 40%, var(--soft) 100%); }
-  .scene { padding-bottom: 8px; }
-  .scene img { display: block; width: 100%; height: auto; border-radius: 20px 20px 0 0; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
-  .logo-wrap { width: min(560px, 100%); margin: 0 auto; }
-  .hero img.logo { width: 100%; height: auto; display: block; }
-  .hero h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; margin: 28px auto 14px; max-width: 760px; letter-spacing: -0.02em; }
-  .hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 640px; margin: 0 auto 28px; }
-  .badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .store { display: inline-flex; align-items: center; gap: 12px; background: #000; color: #fff; border: 1px solid #8A8A8A; border-radius: 12px; padding: 9px 20px 9px 16px; text-decoration: none; min-height: 52px; text-align: left; }
-  .store:hover { background: #1c1c1c; }
-  .store svg { flex: none; }
-  .store .t { display: flex; flex-direction: column; line-height: 1.15; }
-  .store small { font-size: 12px; color: #D0D0D0; }
-  .store strong { font-size: 18px; font-weight: 600; }
+  /* nyitó rész: erdő + térkép háttér, mindkét módban sötét */
+  .hero { color: #fff; overflow: hidden; background: linear-gradient(90deg, rgba(13,34,23,.96) 0%, rgba(13,34,23,.88) 34%, rgba(13,34,23,.45) 68%, rgba(13,34,23,.38) 100%), url("../assets/forest-1600.webp") center bottom / cover no-repeat, #0D2217; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 24px; min-height: 580px; }
+  .hero-copy { padding: 48px 0; }
+  .hero .logo { display: block; width: min(330px, 78%); height: auto; margin: 0 0 26px; }
+  .hero .platform { margin: 0 0 14px; color: #BFE6CB; font-weight: 600; font-size: 15px; }
+  .hero h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: break-word; }
+  .hero h1 em { font-style: normal; color: #9ADBAE; }
+  .hero p.lead { font-size: clamp(16.5px, 1.6vw, 19px); color: #E3ECE6; max-width: 52ch; margin: 0 0 26px; }
+  .hero .lead .lx, .hero a.fn { color: #FF8A47; }
+  .product { position: relative; height: 520px; }
+  .dev { position: absolute; background: #000; box-shadow: 0 18px 36px rgba(3,12,7,.55); }
+  .dev img { display: block; width: 100%; height: auto; }
+  .phone { border: 6px solid #26332B; border-radius: 32px; overflow: hidden; }
+  .p-map { width: 204px; left: 50%; top: 14px; margin-left: -200px; transform: rotate(-5deg); }
+  .p-run { width: 186px; left: 50%; top: 84px; margin-left: 24px; transform: rotate(5deg); }
+  .watch-a, .watch-g { position: absolute; left: 50%; filter: drop-shadow(0 10px 12px rgba(3,12,7,.55)); }
+  .watch-a img, .watch-g img { display: block; width: 100%; height: auto; }
+  .watch-a { width: 122px; top: 262px; margin-left: -256px; transform: rotate(-7deg); }
+  .watch-g { width: 134px; top: 296px; margin-left: 124px; transform: rotate(7deg); }
+  @media (max-width: 1000px) and (min-width: 761px) { .product { transform: scale(.82); } }
+  @media (max-width: 760px) {
+    .hero { background: linear-gradient(180deg, rgba(13,34,23,.95) 0%, rgba(13,34,23,.86) 50%, rgba(13,34,23,.4) 100%), url("../assets/forest-800.webp") center bottom / cover no-repeat, #0D2217; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+    .hero-copy { padding: 36px 0 20px; }
+    .product { height: 372px; margin-bottom: 20px; }
+    .p-map { width: 150px; margin-left: -146px; }
+    .p-run { width: 136px; margin-left: 16px; top: 56px; }
+    .phone { border-width: 5px; border-radius: 25px; }
+    .watch-a { width: 88px; margin-left: -170px; top: 194px; }
+    .watch-g { width: 98px; margin-left: 72px; top: 210px; }
+  }
+
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
+  @media (max-width: 1000px) and (min-width: 761px) { .badges { gap: 8px; } .badge img { height: 36px; } }
+
+  /* Livelox-kártya */
+  .lx-card { border-radius: 22px; padding: clamp(28px, 6vw, 60px); color: #fff; background: linear-gradient(90deg, rgba(13,34,23,.96) 0%, rgba(13,34,23,.86) 48%, rgba(13,34,23,.2) 100%), url("../assets/forest-1600.webp") center / cover no-repeat, #0D2217; }
+  .lx-card > * { max-width: 560px; }
+  .lx-card .lx-logo { display: inline-block; line-height: 0; margin-bottom: 20px; }
+  .lx-card .lx-logo img { height: 36px; width: auto; }
+  .lx-card h2 { font-size: clamp(27px, 3.8vw, 42px); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 16px; text-wrap: balance; }
+  .lx-card p { margin: 0 0 18px; color: #E3ECE6; font-size: 17px; }
+  .lx-card .lx-more { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 700; text-underline-offset: .25em; }
+  #livelox .fine { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  @media (max-width: 760px) { .lx-card { background: linear-gradient(180deg, rgba(13,34,23,.92), rgba(13,34,23,.8)), url("../assets/forest-800.webp") center / cover no-repeat, #0D2217; } }
+
+  /* telefonon és órán */
+  .devices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 24px; }
+  .devices article { border-top: 3px solid var(--orange); padding-top: 16px; }
+  .devices h3 { margin: 0 0 6px; font-size: 18px; }
+  .devices p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  @media (max-width: 760px) { .devices { grid-template-columns: 1fr; gap: 24px; } }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
 
   /* szakaszok */
   section { padding: 56px 0; }
@@ -126,13 +167,6 @@
   .step h3 { margin: 0 0 6px; font-size: 18px; }
   .step p { margin: 0; color: var(--muted); font-size: 15.5px; }
 
-  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 28px; }
-  .feature { display: flex; gap: 14px; align-items: flex-start; }
-  .feature .ic { flex: none; width: 52px; height: 52px; border-radius: 12px; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 34px; line-height: 1; }
-  .feature h3 { margin: 2px 0 2px; font-size: 17px; }
-  .feature p { margin: 0; color: var(--muted); font-size: 15.5px; }
-  .feature .ic { background: #6FD28F; }
-  @media (prefers-color-scheme: dark) { .feature .ic { background: var(--green); } }
 
   .note { background: var(--card); border-left: 4px solid var(--orange); border-radius: 0; padding: 14px 18px; color: var(--muted); font-size: 15.5px; margin-top: 28px; }
 
@@ -144,22 +178,10 @@
   .gallery { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 14px; -webkit-overflow-scrolling: touch; }
   .shot { flex: none; margin: 0; scroll-snap-align: start; width: 220px; }
   .shot img { display: block; width: 100%; height: auto; border-radius: 26px; border: 1px solid var(--line); background: #000; }
-  .shot.watch { width: 200px; align-self: center; }
-  .shot.watch img { border-radius: 44px; }
+  .shot.watch { width: auto; align-self: center; }
+  .shot.watch img { border: 0; border-radius: 0; background: none; height: 340px; width: auto; margin: 0 auto; }
   .shot figcaption { color: var(--muted); font-size: 14px; text-align: center; margin-top: 10px; }
-  @media (max-width: 760px) { .shot { width: 72vw; max-width: 260px; } .shot.watch { width: 60vw; } }
-  .livelox { background: var(--green); color: #fff; }
-  .livelox h2, .livelox h3 { color: #fff; }
-  .livelox .sub { color: rgba(255,255,255,.85); }
-  .livelox .kicker { display: inline-block; background: var(--orange); color: #000; font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; margin-bottom: 14px; }
-  .livelox .lx-logo { display: inline-block; margin-bottom: 18px; line-height: 0; }
-  .livelox .lx-logo img { height: 36px; width: auto; display: block; }
-  @media (max-width: 760px) { .livelox .lx-logo img { height: 28px; } }
-  .livelox .step { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); }
-  .livelox .step p { color: rgba(255,255,255,.85); }
-  .livelox .step .num { border-color: var(--orange); color: #fff; }
-  .livelox .fine { color: rgba(255,255,255,.7); font-size: 14px; margin: 22px 0 0; }
-  @media (prefers-color-scheme: dark) { .livelox { background: #123F24; } }
+  @media (max-width: 760px) { .shot { width: 72vw; max-width: 260px; } .shot.watch { width: auto; max-width: none; } }
 
   .privacy ul { list-style: none; padding-left: 0; margin: 0; }
   .privacy li { position: relative; padding-left: 34px; margin: 10px 0; color: var(--muted); }
@@ -176,11 +198,8 @@
   footer .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
   @media (max-width: 760px) {
-    .steps, .features { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
     .nav { padding-top: 6px; padding-bottom: 6px; }
-    .hero { padding: 40px 20px 36px; }
-    .scene { padding-bottom: 4px; }
-    .scene img { border-radius: 14px 14px 0 0; }
     section { padding: 44px 0; }
   }
 
@@ -192,7 +211,6 @@
   .plan ul { margin: 0; padding-left: 20px; color: var(--ink); }
   .plan li { margin: 6px 0; }
   .pro .fine { color: var(--muted); font-size: 14.5px; margin: 16px 0 0; }
-  .livelox .fine a { color: #fff; }
   @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -203,10 +221,10 @@
     <a class="brand" href="#top"><img src="../assets/icon.png" alt="">VirtuO</a>
     <div class="links">
       <a class="hide-m" href="#how">Slik fungerer det</a>
-      <a class="hide-m" href="#features">Funksjoner</a>
       <a href="#livelox">Livelox</a>
+      <a class="hide-m" href="#pro">Gratis og Pro</a>
       <a href="faq.html">FAQ</a>
-      <a class="cta" href="beta.html">Bli med i betaen</a>
+      <a class="cta" href="#get">Last ned</a>
     </div>
     <div class="lp" id="lp">
       <button class="lp-btn" id="lp-btn" type="button" aria-expanded="false" aria-controls="lp-list" aria-label="Språk: Norsk (NO)">
@@ -241,28 +259,49 @@
 </header>
 
 <main id="top">
-  <div class="hero wrap">
-    <div class="logo-wrap"><picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../assets/logo-dark.png">
-      <img class="logo" src="../assets/logo-light.png" alt="VirtuO" width="1759" height="486">
-    </picture></div>
-    <h1>
-      Orienteringsløyper, uten flaggene.
-    </h1>
-    <p class="lead">
-      Lag din egen løype, eller last ned en fra <a class="lx" href="https://www.livelox.com" target="_blank" rel="noopener"><strong>Livelox</strong></a>. Start den i VirtuO-appen, så forteller telefonen eller klokken deg når du når en post. Fungerer på iPhone, Apple Watch og Android, med hvilken som helst smartklokke<a class="fn" href="#fn1" aria-describedby="fn1">*</a>.
-    </p>
-    <div class="badges" id="get">
-      <a class="store" href="beta.html"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg><span class="t"><small>iPhone + Apple Watch</small><strong>Bli tester</strong></span></a>
-      <a class="store" href="beta.html"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10.5 18.5h3M9.5 6h5"/></svg><span class="t"><small>Android</small><strong>Bli tester</strong></span></a>
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <img class="logo" src="../assets/logo-dark.png" width="1759" height="486" alt="VirtuO">
+        <p class="platform">iPhone · Apple Watch · Android · Garmin</p>
+        <h1>Orienteringsløyper, <em>uten flaggene.</em></h1>
+        <p class="lead">
+          Lag din egen løype, eller last ned en fra <a class="lx" href="https://www.livelox.com" target="_blank" rel="noopener"><strong>Livelox</strong></a>. Start den i VirtuO-appen, så forteller telefonen eller klokken deg når du når en post.
+        </p>
+        <div class="badges" id="get">
+          <a class="badge" href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener"><img src="../assets/partners/app-store.svg" width="144" height="48" alt="Download on the App Store"></a>
+          <a class="badge" href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener"><img src="../assets/partners/google-play.png" width="564" height="168" alt="Get it on Google Play"></a>
+          <a class="badge" href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener"><img src="../assets/partners/connect-iq-store.webp" width="556" height="189" alt="VirtuO i Garmin Connect IQ Store"></a>
+        </div>
+      </div>
+      <div class="product">
+        <div class="dev phone p-map"><img src="../assets/hero/android-map.webp" width="480" height="1067" alt="Løype på kartet (Android)"></div>
+        <div class="dev phone p-run"><img src="../assets/hero/iphone-run.webp" width="480" height="1043" alt="Under løping (iPhone)"></div>
+        <div class="watch-a"><img src="../assets/hero/apple-watch.webp" width="334" height="560" alt="Løping med Apple Watch"></div>
+        <div class="watch-g"><img src="../assets/hero/garmin-watch.webp" width="380" height="560" alt="Løping med Garmin-klokke"></div>
+      </div>
     </div>
   </div>
-  <div class="scene-band"><div class="wrap scene">
-    <picture>
-      <source type="image/webp" srcset="../assets/forest-800.webp 800w, ../assets/forest-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px">
-      <img src="../assets/forest-1600.jpg" srcset="../assets/forest-800.jpg 800w, ../assets/forest-1600.jpg 1600w" sizes="(max-width: 1040px) 100vw, 1000px" width="1600" height="900" alt="" fetchpriority="low">
-    </picture>
-  </div></div>
+
+  <section id="devices">
+    <div class="wrap">
+      <h2>På telefonen og på klokka</h2>
+      <div class="devices">
+        <article>
+          <h3>iPhone og Android + smartklokke</h3>
+          <p>Løp med bare telefonen. VirtuO sier fra fra lomma når du når en post, og sender også et varsel til smartklokka<a class="fn" href="#fn1" aria-describedby="fn1">*</a>.</p>
+        </article>
+        <article>
+          <h3>Apple Watch</h3>
+          <p>Store, lettleste tall mens du løper, kraftig vibrasjon og et pip ved hver post. Når løypa er på klokka, kan du la telefonen ligge hjemme.</p>
+        </article>
+        <article>
+          <h3>Garmin-klokke</h3>
+          <p>Send løypa fra telefonen til Garmin-klokka, og løp uten telefon. Løpeturen lagres også som en aktivitet i Garmin Connect.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <section id="how" class="alt">
     <div class="wrap">
@@ -296,42 +335,52 @@
     </div>
   </section>
 
-  <section id="features">
+  <section id="livelox">
     <div class="wrap">
-      <h2>Funksjoner</h2>
-      <p class="sub">
-        Laget for trening, av en orienterer.
-      </p>
-      <div class="features">
-        <div class="feature"><div class="ic">📱</div><div>
-          <h3>Telefonen din – med eller uten smartklokke</h3>
-          <p>Fungerer på iPhone og Android: telefonen følger deg fra lomma, kunngjør hver post og sender et varsel, så smartklokka di vibrerer ved hver post<a class="fn" href="#fn1" aria-describedby="fn1">*</a>.</p>
-        </div></div>
-        <div class="feature"><div class="ic">⌚</div><div>
-          <h3>Egen app for Apple Watch</h3>
-          <p>Store, lettleste tall mens du løper, kraftig vibrasjon og et pip ved hver post. Når løypa er på klokka, kan du la telefonen ligge hjemme.</p>
-        </div></div>
-        <div class="feature"><div class="ic">🎯</div><div>
-          <h3>Justerbar radius</h3>
-          <p>Som standard stemples en post innen 15 m. Hvis GPS-en ikke får den, kan du stemple den manuelt.</p>
-        </div></div>
-        <div class="feature"><div class="ic">🧭</div><div>
-          <h3>Skjult hjelp</h3>
-          <p>Står du fast? Et sveip viser avstand og retning til neste post.</p>
-        </div></div>
-        <div class="feature"><div class="ic">⏱️</div><div>
-          <h3>Mellomtider og historikk</h3>
-          <p>Hvert løp lagres med mellomtidene. Du kan pause og fortsette.</p>
-        </div></div>
-        <div class="feature"><div class="ic">❤️</div><div>
-          <h3>Registrering av trening på Apple Watch</h3>
-          <p>På Apple Watch starter løpet som en treningsøkt og lagres i Helse med puls, distanse og rute. Dette er på som standard, og du kan slå det av i innstillingene på klokken.</p>
-        </div></div>
+      <div class="lx-card">
+        <a class="lx-logo" href="https://www.livelox.com" target="_blank" rel="noopener"><img src="../assets/partners/livelox-logo-white.svg" width="119" height="36" alt="Livelox"></a>
+        <h2>Løp konkurransene på nytt – rett fra Livelox</h2>
+        <p>I VirtuO finner du løypene fra alle offentlige konkurranser og treninger. Velg et arrangement, åpne klassen, så er løypa klar på telefonen eller klokka. Du kan åpne kartet i Livelox eller ta det med på papir.</p>
+        <a class="lx-more" href="faq.html#livelox-how">Slik fungerer Livelox-importen →</a>
+      </div>
+      <p class="fine">VirtuO står på <a href="https://www.livelox.com/documentation/Partners" target="_blank" rel="noopener">Livelox sin partnerside</a>.</p>
+    </div>
+  </section>
+
+  <section id="screens" class="alt">
+    <div class="wrap">
+      <h2>Slik ser det ut</h2>
+      <p class="sub">Skjermbilder fra appene for iPhone, Apple Watch, Android og Garmin. Sveip for å se flere.</p>
+      <h3 class="gal-h">iPhone &amp; Apple Watch</h3>
+      <div class="gallery">
+        <figure class="shot"><img src="../assets/screens/iphone-livelox.png" width="644" height="1400" loading="lazy" alt="Livelox-import: filtre og arrangementsliste">
+          <figcaption>Livelox-import: filtre og arrangementsliste</figcaption></figure>
+        <figure class="shot"><img src="../assets/screens/iphone-map.png" width="644" height="1400" loading="lazy" alt="Løype på kartet">
+          <figcaption>Løype på kartet</figcaption></figure>
+        <figure class="shot watch"><img src="../assets/hero/apple-watch.webp" width="334" height="560" loading="lazy" alt="Løping med Apple Watch">
+          <figcaption>Løping med Apple Watch</figcaption></figure>
+        <figure class="shot"><img src="../assets/screens/iphone-help.png" width="646" height="1400" loading="lazy" alt="Hjelp: retning og avstand">
+          <figcaption>Hjelp: retning og avstand</figcaption></figure>
+        <figure class="shot"><img src="../assets/screens/iphone-lockscreen.jpg" width="646" height="1400" loading="lazy" alt="Neste post og tiden vises også på låseskjermen">
+          <figcaption>Også på låseskjermen: neste post og tid</figcaption></figure>
+      </div>
+      <h3 class="gal-h">Android &amp; Garmin</h3>
+      <div class="gallery">
+        <figure class="shot"><img src="../assets/screens/android-livelox.png" width="630" height="1400" loading="lazy" alt="Livelox-import: filtre og arrangementsliste">
+          <figcaption>Livelox-import: filtre og arrangementsliste</figcaption></figure>
+        <figure class="shot"><img src="../assets/screens/android-map.png" width="630" height="1400" loading="lazy" alt="Løype på kartet">
+          <figcaption>Løype på kartet</figcaption></figure>
+        <figure class="shot watch"><img src="../assets/hero/garmin-watch.webp" width="380" height="560" loading="lazy" alt="Løping med Garmin-klokke">
+          <figcaption>Løping med Garmin-klokke</figcaption></figure>
+        <figure class="shot"><img src="../assets/screens/android-run.png" width="630" height="1400" loading="lazy" alt="Under løping">
+          <figcaption>Under løping</figcaption></figure>
+        <figure class="shot"><img src="../assets/screens/android-arrow.png" width="630" height="1400" loading="lazy" alt="Hjelp: retning og avstand">
+          <figcaption>Hjelp: retning og avstand</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <section id="pro" class="alt pro">
+  <section id="pro" class="pro">
     <div class="wrap">
       <h2>Gratis og Pro</h2>
       <p class="sub">Appen er gratis. VirtuO Pro er et engangskjøp for tilleggsfunksjonene: ingen abonnement, ingen utløpsdato, og det kan gjenopprettes på en ny telefon.</p>
@@ -355,68 +404,6 @@
       </div>
       <p class="fine">Engangskjøp i App Store eller Google Play, f.eks. 1 990 Ft / 6,99 €. Den nøyaktige prisen vises i butikken og kan variere mellom land.</p>
       <p class="fine"><a href="faq.html#pro">Hva er Pro?</a> · <a href="terms.html">Vilkår for bruk</a></p>
-    </div>
-  </section>
-
-  <section id="livelox" class="livelox">
-    <div class="wrap">
-      <a class="lx-logo" href="https://www.livelox.com" target="_blank" rel="noopener"><img src="../assets/partners/livelox-logo-white.svg" width="119" height="36" alt="Livelox"></a>
-      <h2>Løp konkurransene dine på nytt – rett fra Livelox</h2>
-      <p class="sub">
-        Ingen filer å lete etter. Logg inn med Livelox-kontoen din, finn arrangementet, velg klassen din, så er løypa allerede på klokka.
-      </p>
-      <div class="steps">
-        <div class="step">
-          <div class="num">1</div>
-          <h3>Logg inn</h3>
-          <p>Du logger inn på Livelox sin egen side. VirtuO ser aldri passordet ditt.</p>
-        </div>
-        <div class="step">
-          <div class="num">2</div>
-          <h3>Arrangement og klasse</h3>
-          <p>Søk etter arrangementet og velg klassen du vil løpe.</p>
-        </div>
-        <div class="step">
-          <div class="num">3</div>
-          <h3>Kjør på!</h3>
-          <p>Løypa lastes ned med alle postene. Løp den igjen som trening, i ditt eget tempo.</p>
-        </div>
-      </div>
-      <p class="fine">Det er bare offentlige løypedata som lastes ned. Livelox er et varemerke for eieren; VirtuO er en uavhengig app, ikke et Livelox-produkt.</p>
-      <p class="fine">VirtuO står på <a href="https://www.livelox.com/documentation/Partners" target="_blank" rel="noopener">Livelox sin partnerside</a>.</p>
-    </div>
-  </section>
-
-  <section id="screens">
-    <div class="wrap">
-      <h2>Slik ser det ut</h2>
-      <p class="sub">Skjermbilder fra appene for iPhone, Apple Watch og Android. Sveip for å se flere.</p>
-      <h3 class="gal-h">iPhone &amp; Apple Watch</h3>
-      <div class="gallery">
-        <figure class="shot"><img src="../assets/screens/iphone-livelox.png" width="644" height="1400" loading="lazy" alt="Livelox-import: filtre og arrangementsliste">
-          <figcaption>Livelox-import: filtre og arrangementsliste</figcaption></figure>
-        <figure class="shot"><img src="../assets/screens/iphone-map.png" width="644" height="1400" loading="lazy" alt="Løype på kartet">
-          <figcaption>Løype på kartet</figcaption></figure>
-        <figure class="shot"><img src="../assets/screens/iphone-run.png" width="644" height="1400" loading="lazy" alt="Under løping">
-          <figcaption>Under løping</figcaption></figure>
-        <figure class="shot"><img src="../assets/screens/iphone-help.png" width="646" height="1400" loading="lazy" alt="Hjelp: retning og avstand">
-          <figcaption>Hjelp: retning og avstand</figcaption></figure>
-        <figure class="shot"><img src="../assets/screens/iphone-lockscreen.jpg" width="646" height="1400" loading="lazy" alt="Neste post og tiden vises også på låseskjermen">
-          <figcaption>Også på låseskjermen: neste post og tid</figcaption></figure>
-        <figure class="shot watch"><img src="../assets/screens/watch-run.png" width="416" height="496" loading="lazy" alt="Løping med Apple Watch">
-          <figcaption>Løping med Apple Watch</figcaption></figure>
-      </div>
-      <h3 class="gal-h">Android</h3>
-      <div class="gallery">
-        <figure class="shot"><img src="../assets/screens/android-livelox.png" width="630" height="1400" loading="lazy" alt="Livelox-import: filtre og arrangementsliste">
-          <figcaption>Livelox-import: filtre og arrangementsliste</figcaption></figure>
-        <figure class="shot"><img src="../assets/screens/android-map.png" width="630" height="1400" loading="lazy" alt="Løype på kartet">
-          <figcaption>Løype på kartet</figcaption></figure>
-        <figure class="shot"><img src="../assets/screens/android-run.png" width="630" height="1400" loading="lazy" alt="Under løping">
-          <figcaption>Under løping</figcaption></figure>
-        <figure class="shot"><img src="../assets/screens/android-arrow.png" width="630" height="1400" loading="lazy" alt="Hjelp: retning og avstand">
-          <figcaption>Hjelp: retning og avstand</figcaption></figure>
-      </div>
     </div>
   </section>
 
@@ -457,7 +444,7 @@
   <div class="wrap row">
     <span>© 2026 VirtuO · virtuo.run · <a href="faq.html">FAQ</a> · <a href="privacy.html">Personvern</a> · <a href="terms.html">Vilkår for bruk</a> · <a href="support.html">Støtte</a></span>
     <span>
-      iPhone og Apple Watch er varemerker for Apple Inc.; Android og Google Play er varemerker for Google LLC. Livelox, OCAD og Purple Pen er varemerker eller merkenavn for sine respektive eiere. IOF XML er et dataformat for International Orienteering Federation (IOF). VirtuO er en uavhengig app og ikke et produkt fra disse selskapene. Livelox-logoen brukes med tillatelse fra Livelox.
+      iPhone og Apple Watch er varemerker for Apple Inc.; Android og Google Play er varemerker for Google LLC; Garmin og Connect IQ er varemerker for Garmin Ltd. Livelox, OCAD og Purple Pen er varemerker eller merkenavn for sine respektive eiere. IOF XML er et dataformat for International Orienteering Federation (IOF). VirtuO er en uavhengig app og ikke et produkt fra disse selskapene. Livelox-logoen brukes med tillatelse fra Livelox.
     </span>
   </div>
 </footer>

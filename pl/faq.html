@@ -54,7 +54,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (max-width: 760px) { html { scroll-padding-top: 100px; } }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -68,7 +69,7 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
   /* fejléc */
-  header { border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 0 16px; flex-wrap: wrap; }
   .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
   .nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
@@ -132,10 +133,10 @@
     <a class="brand" href="index.html"><img src="../assets/icon.png" alt="">VirtuO</a>
     <div class="links">
       <a class="hide-m" href="index.html#how">Jak to działa</a>
-      <a class="hide-m" href="index.html#features">Funkcje</a>
       <a href="index.html#livelox">Livelox</a>
+      <a class="hide-m" href="index.html#pro">Bezpłatnie i Pro</a>
       <a href="faq.html" aria-current="page">FAQ</a>
-      <a class="cta" href="beta.html">Dołącz do bety</a>
+      <a class="cta" href="index.html#get">Pobierz</a>
     </div>
     <div class="lp" id="lp">
       <button class="lp-btn" id="lp-btn" type="button" aria-expanded="false" aria-controls="lp-list" aria-label="Język: Polski (PL)">
@@ -245,5 +246,6 @@
   });
 })();
 </script>
+<script>(function(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView();}})()</script>
 </body>
 </html>

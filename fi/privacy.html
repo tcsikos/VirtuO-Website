@@ -54,7 +54,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (max-width: 760px) { html { scroll-padding-top: 100px; } }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -68,7 +69,7 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
   /* fejléc */
-  header { border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 0 16px; flex-wrap: wrap; }
   .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
   .nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
@@ -165,7 +166,7 @@
 <main class="page wrap">
 <div class="doc">
 <h1>Tietosuojaseloste</h1>
-<p class="meta">Voimassa alkaen: 2026-12-02 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
+<p class="meta">Voimassa alkaen: 2026-12-22 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
 <p class="sub"><strong>Lyhyesti:</strong> ei tiliä, ei mainoksia, ei seurantaa, emmekä myy tietoja. Radat ja suorituksesi pysyvät omalla laitteellasi.</p>
 
 <h2>Kuka on vastuussa?</h2>
@@ -189,6 +190,9 @@
 <li><strong>Tallennus Garmin Connectiin:</strong> oletuksena juoksu tallennetaan harjoituksena omalle Garmin Connect -tilillesi (reitti, syke, kierrokset sekä rastien numerot ja koodit). Voit kytkeä tämän pois kelloapin asetuksista (”Tallenna Garmin Connectiin”). Silloin tiedot tallentaa Garmin, ei VirtuO.</li>
 <li><strong>Puhelin ja kello:</strong> radat siirtyvät puhelimen VirtuO-sovelluksesta kelloon, ja juoksun tulos (ajat, matka, nousu yhteensä; ilman reittiä ja sykettä) palaa Garminin omaa kanavaa pitkin (puhelimen Garmin Connect / Connect IQ -sovellus). VirtuOlla ei ole palvelinta, eikä se saa tästä mitään. Garmin Connectiin ja Connect IQ Storeen sovelletaan Garminin omaa tietosuojakäytäntöä: <a href="https://www.garmin.com/en-US/privacy/connect/" target="_blank" rel="noopener">Garminin tietosuojakäytäntö</a>.</li>
 <li><strong>Kellossa:</strong> radat (enintään 10), asetukset ja enintään 5 puhelimeen vielä lähettämätöntä juoksua tallennetaan kelloon. Kun poistat sovelluksen kellosta, ne poistuvat. Garmin Connectiin tallennetut harjoitukset pysyvät siellä, kunnes poistat ne Garmin Connectissa.</li></ul>
+
+<h2>Karttatausta</h2>
+<p>Ratojesi alla näkyvä kartta ladataan internetistä: palvelun <a href="https://opentopomap.org/about">OpenTopoMap</a> palvelimelta tai, jos se ei ole käytettävissä, Androidissa palvelusta <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> ja iPhonessa palvelusta <a href="https://www.apple.com/legal/privacy/">Apple</a>. Karttapalvelin näkee puhelimesi IP-osoitteen, sovelluksen nimen ja version sekä pyytämäsi alueen. Emme lähetä sille nimeäsi, ratojasi, suorituksiasi tai GPS-sijaintiasi. Ladatut kartan osat säilyvät väliaikaisesti puhelimessasi, jotta niitä ei tarvitse ladata uudelleen.</p>
 
 <h2>Livelox</h2>
 <p>Kirjautuminen Liveloxiin on valinnainen. Kirjaudut sisään Liveloxin omalla sivulla (OAuth), eikä VirtuO koskaan näe salasanaasi. Saatu kirjautumistunnus säilytetään laitteen avainnipussa (iPhone) tai suojatussa tallennustilassa (Android Keystore). Vain julkiset ratatiedot ladataan. Livelox-palvelulla on oma tietosuojaseloste.</p>

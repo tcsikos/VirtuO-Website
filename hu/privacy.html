@@ -54,7 +54,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (max-width: 760px) { html { scroll-padding-top: 100px; } }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -68,7 +69,7 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
   /* fejléc */
-  header { border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 0 16px; flex-wrap: wrap; }
   .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
   .nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
@@ -165,7 +166,7 @@
 <main class="page wrap">
 <div class="doc">
 <h1>Adatvédelmi tájékoztató</h1>
-<p class="meta">Hatályos: 2026-12-02 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
+<p class="meta">Hatályos: 2026-12-22 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
 <p class="sub"><strong>Röviden:</strong> nincs fiók, nincs reklám, nincs követés, és nem adunk el adatot. A pályáid és a futásaid csak a saját eszközödön vannak.</p>
 
 <h2>Ki kezeli az adatokat?</h2>
@@ -189,6 +190,9 @@
 <li><strong>Mentés a Garmin Connectbe:</strong> alapból a futás edzésként mentődik a saját Garmin Connect fiókodba (útvonal, pulzus, körök, valamint a pontok sorszáma és kódja). Az óra-app beállításaiban kikapcsolhatod („Mentés a Garmin Connectbe”). Ezt az adatot a Garmin tárolja, nem a VirtuO.</li>
 <li><strong>Telefon és óra:</strong> a pályák a VirtuO telefonos appból jutnak az órára, a futás eredménye (idők, táv, összes emelkedés; útvonal és pulzus nélkül) pedig vissza, a Garmin saját csatornáján (a Garmin Connect / Connect IQ telefonos app). A VirtuO-nak nincs szervere, és ebből semmit nem kap meg. A Garmin Connectre és a Connect IQ Store-ra a Garmin saját adatvédelmi tájékoztatója vonatkozik: <a href="https://www.garmin.com/en-US/privacy/connect/" target="_blank" rel="noopener">Garmin adatvédelmi tájékoztató</a>.</li>
 <li><strong>Az órán:</strong> a pályák (legfeljebb 10), a beállítások és legfeljebb 5, a telefonra még el nem küldött futás az órán tárolódik. Az app órából való törlésével ezek is törlődnek. A Garmin Connectbe mentett edzések ott maradnak, amíg a Garmin Connectben nem törlöd őket.</li></ul>
+
+<h2>Térképháttér</h2>
+<p>A pályák alatti térképet a telefon az internetről tölti le: az <a href="https://opentopomap.org/about">OpenTopoMap</a> szerveréről, vagy ha az nem elérhető, Androidon az <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a>, iPhone-on az <a href="https://www.apple.com/legal/privacy/">Apple</a> szolgáltatásából. A térképet adó szerver látja a telefonod IP-címét, az app nevét és verzióját, és azt, hogy melyik terület térképét kéred. A nevedet, a pályáidat, a futásaidat és a GPS-helyzetedet nem küldjük el neki. A letöltött térképrészletek ideiglenesen a telefonodon maradnak, hogy ne kelljen újra letölteni őket.</p>
 
 <h2>Livelox</h2>
 <p>A Livelox-bejelentkezés választható. A belépés a Livelox saját oldalán történik (OAuth), a jelszavadat a VirtuO soha nem látja. A kapott belépési jogkivonat az eszköz kulcskarikájában (iPhone), illetve biztonságos tárolójában (Android Keystore) van. Csak nyilvános pályaadatokat töltünk le. A Livelox-nak saját adatvédelmi nyilatkozata van.</p>
