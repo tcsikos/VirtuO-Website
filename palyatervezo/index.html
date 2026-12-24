@@ -88,6 +88,13 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 #dlmenu{position:absolute;right:0;bottom:calc(100% + 8px);width:270px;max-width:calc(100vw - 40px);background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 28px rgba(20,58,45,.22);padding:6px;z-index:20}
 #dlmenu button{width:100%;text-align:left;border:0;font-weight:550}
 #share{display:none}
+#senddlg{border:0;border-radius:16px;padding:22px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);box-shadow:0 16px 60px rgba(20,58,45,.4)}
+#senddlg::backdrop{background:rgba(15,35,28,.55)}
+#senddlg h2{margin:0;font-size:1.3rem}
+#senddlg ol{margin:10px 0;padding-left:22px}
+#senddlg .btns{flex-wrap:wrap;margin-top:12px}
+#senddlg .btns>button{flex:1 1 130px;width:auto}
+#qr{display:block;width:100%;max-width:400px;margin:12px auto;image-rendering:pixelated}
 #summary{margin:5px 0 0;color:var(--muted);font-size:.95rem}
 #summary .err{display:block;margin-top:4px;font-size:.88rem}
 #rows{list-style:none;margin:6px 0 0;padding:0}
@@ -263,6 +270,7 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 <details class="acc noprint" id="help"><summary>Súgó és adatkezelés</summary>
 <p class="note"><strong>A futáshoz nyomtatott térkép kell.</strong> Letöltés → Térkép (PDF), majd nyomtatás.</p>
 <p class="note"><strong>Szerkesztés:</strong> a pontokat a térképen húzással teheted arrébb. A sorrendhez húzd a listában a pont számát fel vagy le. Egy sorra koppintva a pont kódja is átírható, és a pont törölhető.</p>
+<p class="note"><strong>Gépről telefonra:</strong> Letöltés → Küldés telefonra. A megjelenő QR-kódot olvasd be a telefon kamerájával. A pálya magában a kódban van, a weboldal szervere nem kapja meg.</p>
 <p class="note"><strong>Telefonon:</strong> Letöltés → Megnyitás a VirtuO-ban (VirtuO 1.0 (9)-től). Ha nem nyílik meg, frissítsd az appot, vagy töltsd le a pályafájlt (.xml), és a VirtuO-ban: Pályák → + → Fájl import.</p>
 <p class="note">A környék útjait az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék kell, nem a pontos rajt. A település nevéhez az OpenStreetMap Nominatim szolgáltatása a rajt kb. 1 km-re kerekített helyét kapja meg (ha a rajt a területen kívül van, akkor az első pontét). A Műhold (MapTiler) és a Topo (OpenTopoMap) képeit csak akkor töltjük le, ha arra váltasz; ilyenkor a szolgáltató látja, melyik környéket nézed. A nyomtatható PDF mindig az Alap térképpel készül. Mást nem küldünk el.</p>
 </details>
@@ -275,6 +283,7 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 <button type="button" id="again">Újragenerálás</button>
 <div class="dlw"><div id="dlmenu" hidden>
 <button type="button" id="share">Megnyitás a VirtuO-ban</button>
+<button type="button" id="send">Küldés telefonra (QR-kód)</button>
 <button type="button" id="pdf">Térkép nyomtatáshoz (PDF)</button>
 <button type="button" id="dl">Pályafájl (.xml)</button>
 </div>
@@ -283,6 +292,14 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 </div>
 </div>
 </main>
+<dialog id="senddlg" class="noprint" aria-labelledby="sendhead">
+<h2 id="sendhead">Küldés telefonra</h2>
+<canvas id="qr" role="img" aria-label="QR-kód a pályához"></canvas>
+<ol id="qrsteps"><li>Olvasd be a kódot a telefonod kamerájával.</li><li>Nyisd meg a megjelenő linket.</li><li>Nyomd meg: <strong>Megnyitás a VirtuO-ban</strong>.</li></ol>
+<p class="note" id="sendnote"></p>
+<p class="note"><strong>Aki megkapja a kódot vagy a linket, látja a rajt pontos helyét.</strong> Ha otthonról indulsz, csak olyannak küldd el, akiben megbízol. Futáshoz nyomtatott térkép is kell.</p>
+<div class="btns"><button type="button" id="sendshare" hidden>Megosztás</button><button type="button" id="sendcopy">Link másolása</button><button type="button" class="primary" id="sendclose">Bezárás</button></div>
+</dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function(){
@@ -917,7 +934,7 @@ function dlMenu(o){$('dlmenu').hidden=!o;$('dlb').setAttribute('aria-expanded',S
 $('dlb').addEventListener('click',function(e){e.stopPropagation();dlMenu($('dlmenu').hidden)});
 document.addEventListener('click',function(){dlMenu(false)});
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!$('dlmenu').hidden){dlMenu(false);$('dlb').focus()}else if(picking||drawing)$('barCancel').click();else if(adding)setAdding(false)});
-function fitCourse(){if(current)map.fitBounds(L.latLngBounds(seqOf(current)),{paddingTopLeft:[35,80],paddingBottomRight:[35,40],maxZoom:17})}
+function fitCourse(){if(current)map.fitBounds(L.latLngBounds(seqOf(current)),{paddingTopLeft:[35,80],paddingBottomRight:[35,58],maxZoom:17})}
 /* Terület rajzolása: a sarkokat egyenként koppintással tesszük le (mobilon is működik, nincs húzás). */
 var area=null,areaName='',areaPts=[],drawing=false,areaLayer=L.layerGroup().addTo(map);
 function drawArea(){
@@ -1040,7 +1057,9 @@ $('areaShare').addEventListener('click',async function(){
   catch(e){var sb=$('sharebox');sb.hidden=false;sb.innerHTML='Másold ki ezt a linket, és nyisd meg a telefonon:<br><input type="text" readonly style="width:100%" value="'+esc(url)+'">';sb.querySelector('input').select()}
 });
 function loadShared(){
-  var h=location.hash.slice(1);if(h.indexOf('terulet=')<0)return;
+  var h=location.hash.slice(1),pm=h.match(/^palya=(.*)$/);
+  if(pm){history.replaceState(null,'',location.pathname+location.search);openShared(pm[1]);return}
+  if(h.indexOf('terulet=')<0)return;
   var q=new URLSearchParams(h),pts=[];
   (q.get('terulet')||'').split(';').forEach(function(t){var m=t.split(',').map(Number);if(m.length===2&&isFinite(m[0])&&isFinite(m[1])&&Math.abs(m[0])<=90&&Math.abs(m[1])<=180)pts.push(m)});
   history.replaceState(null,'',location.pathname+location.search);
@@ -1095,7 +1114,7 @@ function locate(ok,st){
 $('geo').addEventListener('click',function(){locate(function(c){panel('start',false);map.setView(c,16);mstatus('');newStart(c)},mstatus)});
 // üzenet a sáv alján, a főgomb felett (ott mindig látszik)
 function status(t,err,m,acts){var a=$('status');a.textContent=t;a.className=err?'err':'';
-  (acts||[]).forEach(function(x){var bt=document.createElement('button');bt.type='button';bt.textContent=x.label;bt.onclick=x.fn;a.appendChild(bt)})}
+  (acts||[]).forEach(function(x){var bt=document.createElement('button');bt.type='button';bt.textContent=x.label;if(x.main)bt.className='primary';bt.onclick=x.fn;a.appendChild(bt)})}
 function mstatus(t,err){status(t,err,1)}
 
 /* ---------- Pálya rajza és szerkesztése ---------- */
@@ -1149,7 +1168,7 @@ function measure(c,data){
     c.legs.push(c.known[k]);
   }
   c.airTotal=c.air.reduce(function(a,b){return a+b},0);
-  c.name=nameOf(c);
+  c.name=c.fixedName||nameOf(c); // átküldött pályánál a név megmarad, amíg nem módosítod
 }
 function nameOf(c){return c.place+' pálya, '+(c.legs.reduce(function(a,b){return a+b},0)/1000).toFixed(1).replace('.',',')+' km ('+c.ver+'. változat)'}
 function snapshot(c){return Object.assign({},c,{ctrls:c.ctrls.map(function(k){return Object.assign({},k)})})}
@@ -1165,7 +1184,7 @@ function edit(fn,p){
         try{data=await ensureData(p)}catch(e){data=cache}}
       if(!current||token.uid!==current.uid)return;
       var c=snapshot(current);fn(c,p?snapPoint(data,p):null);
-      measure(c,data);c.edited=true;c.cr=0;c.back=0;c.out=false;
+      c.fixedName='';measure(c,data);c.edited=true;c.cr=0;c.back=0;c.out=false;
       hist.push(current);if(hist.length>50)hist.shift();
       current=c;markStart(c.S);refresh();status('');
     }catch(e){status(e&&e.user?e.message:'Ezt most nem sikerült módosítani. Próbáld újra.',true);refresh()}
@@ -1464,15 +1483,94 @@ $('dl').addEventListener('click',function(){
 });
 /* Pálya-link (VirtuO-HQ/Design/course-link.md v1): virtuo://course?d=<base64url(JSON {v:1,n,c:[kind,code,latE6,lonE6,...]})> */
 function e6(x){var v=x*1000000;return Math.sign(v)*Math.floor(Math.abs(v)+0.5)}
-function courseLink(c){
+function coursePayload(c){
   var arr=[0,'STA1',e6(c.S[0]),e6(c.S[1])];
   c.ctrls.forEach(function(k,i){arr.push(1,k.code,e6(k.p[0]),e6(k.p[1]))});
   arr.push(2,'FIN1',e6(c.F[0]),e6(c.F[1]));
   var bytes=new TextEncoder().encode(JSON.stringify({v:1,n:c.name,c:arr})),bin='';
   bytes.forEach(function(b){bin+=String.fromCharCode(b)});
-  return 'virtuo://course?d='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){$('share').style.display='block'}
+function courseLink(c){return 'virtuo://course?d='+coursePayload(c)}
+var PHONE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+if(PHONE){$('share').style.display='block';$('send').textContent='Pálya küldése';$('sendhead').textContent='Pálya küldése';$('qrsteps').firstChild.textContent='A másik telefon kamerájával olvasd be a kódot.';$('sendshare').hidden=!navigator.share}
+// Webes link: a pálya a # után utazik, ezt a böngésző nem küldi el a szervernek. A megnyitott oldal adja át az appnak.
+function webLink(c){return 'https://virtuo.run/palyatervezo/#palya='+coursePayload(c)}
+/* ---------- Küldés telefonra: QR-kód és link ---------- */
+var qrP=null;
+function loadQR(){
+  if(window.qrcode)return Promise.resolve();
+  if(!qrP)qrP=new Promise(function(ok,bad){var sc=document.createElement('script');
+    sc.src='https://unpkg.com/qrcode-generator@1.4.4/qrcode.js';
+    sc.integrity='sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';sc.crossOrigin='anonymous';
+    sc.onload=ok;sc.onerror=function(){qrP=null;bad(new Error('qr'))};document.head.appendChild(sc)});
+  return qrP;
+}
+// QR rajzolása; false, ha a pálya túl hosszú egy jól beolvasható kódhoz
+function drawQR(cv,text){
+  if(text.length>1600)return false;
+  var q=qrcode(0,'L');q.addData(text,'Byte');q.make();
+  var n=q.getModuleCount(),m=4,k=Math.max(4,Math.ceil(800/(n+2*m))),g;
+  cv.width=cv.height=(n+2*m)*k;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))g.fillRect((c+m)*k,(r+m)*k,k,k);
+  return true;
+}
+$('send').addEventListener('click',async function(){
+  if(!current)return;
+  var c=current,url=webLink(c),ok=false,why='';
+  function show(o,t){$('qr').hidden=$('qrsteps').hidden=!o;$('sendnote').textContent=t;$('sendnote').hidden=!t}
+  show(false,'A QR-kód készül…');$('senddlg').dataset.url=url;$('sendcopy').textContent='Link másolása';
+  if(!$('senddlg').open)$('senddlg').showModal();
+  try{
+    await Promise.race([loadQR(),new Promise(function(_,bad){setTimeout(function(){bad(new Error('lassú'))},10000)})]);
+    if($('senddlg').dataset.url!==url)return;
+    ok=drawQR($('qr'),url);if(!ok)why='Ehhez a pályához túl sűrű lenne a QR-kód, mert sok pont van rajta. Másold ki a linket, és küldd át a telefonodra.'}
+  catch(e){why='A QR-kód most nem készült el. Másold ki a linket, és küldd át a telefonodra.'}
+  if($('senddlg').dataset.url===url)show(ok,why);
+});
+$('sendshare').addEventListener('click',async function(){try{await navigator.share({title:'VirtuO pálya',url:$('senddlg').dataset.url})}catch(e){}});
+$('sendclose').addEventListener('click',function(){$('senddlg').close()});
+$('senddlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+$('sendcopy').addEventListener('click',async function(){
+  var url=$('senddlg').dataset.url,n=$('sendnote');
+  try{await navigator.clipboard.writeText(url);this.textContent='Kimásolva ✓'}
+  catch(e){n.hidden=false;n.innerHTML='Másold ki ezt a linket:<br><input type="text" readonly aria-label="Link a pályához" value="'+esc(url)+'">';n.querySelector('input').select()}
+});
+/* Átküldött pálya fogadása (#palya=…). Ugyanazok a szabályok, mint az appban: VirtuO-HQ/Design/course-link.md */
+function decodeCourse(d){
+  try{
+    if(!/^[A-Za-z0-9_-]+=*$/.test(d))return null;
+    var bin=atob(d.replace(/=+$/,'').replace(/-/g,'+').replace(/_/g,'/'));
+    var j=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(bin,function(x){return x.charCodeAt(0)}))),a=j.c,out=[];
+    if(j.v!==1||!Array.isArray(a)||a.length%4||a.length<8||a.length>800||(j.n!==undefined&&typeof j.n!=='string'))return null;
+    for(var i=0;i<a.length;i+=4){
+      var k=a[i],code=a[i+1],la=a[i+2],lo=a[i+3],last=i===a.length-4;
+      if(k!==(i===0?0:last?2:1)||typeof code!=='string'||!code||!Number.isInteger(la)||!Number.isInteger(lo)||Math.abs(la)>9e7||Math.abs(lo)>18e7)return null;
+      out.push({code:code,p:[la/1e6,lo/1e6]});
+    }
+    return{name:Array.from(j.n||'').slice(0,80).join('')||'VirtuO',pts:out};
+  }catch(e){return null}
+}
+async function openShared(d){
+  var x=decodeCourse(d);
+  if(!x){mstatus('A pálya linkje hibás vagy sérült, nem tudtam megnyitni.',true);return}
+  var P=x.pts,S=P[0].p,F=P[P.length-1].p;
+  drawing=false;areaPts=[];area=null;areaName='';resetOut();areaButtons();drawArea();markStart(S);
+  showCourse({S:S,F:F,ctrls:P.slice(1,-1).map(function(k){return{p:k.p,code:k.code,name:'ellenőrzőpont'}}),streetName:'',out:false,inner:0,place:x.name.replace(/ pálya, [\d,]+ km \(\d+\. változat\)$/,''),fixedName:x.name,cr:0,back:0});
+  refresh();drawArea();fitCourse();
+  var c=current,msg='Megérkezett a pálya: '+c.ctrls.length+' pont.';
+  if(PHONE)status(msg+' Ha a gombra nem történik semmi, telepítsd vagy frissítsd a VirtuO-t.',false,0,[{label:'Megnyitás a VirtuO-ban',main:true,fn:function(){location.href=courseLink(current||c)}}]);
+  else status(msg);
+  // a pontok neve és az úton mért hossz a térképadatból, a háttérben
+  var far=Math.max.apply(null,P.map(function(k){return dist(S,k.p)}));if(far>8000)return;
+  try{
+    var data=await loadData(S[0],S[1],1000,Math.max(far+300,900));
+    if(current!==c)return; // közben módosítottad
+    c.ctrls.forEach(function(k){var b=null,bd=15;cornersOf(data).forEach(function(q){var e=dist(q.p,k.p);if(e<bd){bd=e;b=q}});var w=b?null:nearestOnWays(data,k.p);k.name=b?b.name:w&&w.d<15?w.name:'szabadon választott hely'});
+    var w=nearestOnWays(data,S);c.streetName=w&&w.d<60?w.name:'';
+    c.known={};measure(c,data);refresh();
+  }catch(e){}
+}
 $('share').addEventListener('click',function(){
   if(!current)return;
   location.href=courseLink(current);
@@ -1635,8 +1733,8 @@ $('pdf').addEventListener('click',async function(){
 });
 window.addEventListener('beforeprint',function(){map.invalidateSize();if(current)map.fitBounds(L.latLngBounds([current.S].concat(current.ctrls.map(function(c){return c.p}),[current.F])),{padding:[45,45],animate:false})});
 window.addEventListener('afterprint',function(){map.invalidateSize()});
-window.__vg={makeXML:function(){return current&&makeXML(current)},link:function(){return current&&courseLink(current)},pdf:function(){return makePdfCanvas(current)},setStart:setStart,map:map,get current(){return current},get cache(){return cache},corners:function(){return cornersOf(cache)}};
-outUI();view();mstatus(nextStep());loadShared();
+window.__vg={makeXML:function(){return current&&makeXML(current)},link:function(){return current&&courseLink(current)},webLink:function(){return current&&webLink(current)},decode:decodeCourse,pdf:function(){return makePdfCanvas(current)},setStart:setStart,map:map,get current(){return current},get cache(){return cache},corners:function(){return cornersOf(cache)}};
+outUI();view();mstatus(nextStep());loadShared();window.addEventListener('hashchange',loadShared);
 })();
 </script>
 </body>
