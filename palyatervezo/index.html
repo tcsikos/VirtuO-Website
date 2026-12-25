@@ -63,9 +63,13 @@ input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;font-
 .panel label input{margin-top:5px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
 .unit{display:block;position:relative;margin-top:6px}
-.unit input{min-height:50px;font-size:1.08rem;font-weight:550;padding-right:54px;appearance:textfield;-moz-appearance:textfield}
+.unit input{min-height:50px;font-size:1.08rem;font-weight:550;padding-right:86px;appearance:textfield;-moz-appearance:textfield}
 .unit input::-webkit-inner-spin-button,.unit input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.unit em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:400;color:var(--muted);pointer-events:none}
+.unit em{position:absolute;right:48px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:400;color:var(--muted);pointer-events:none}
+.steps{position:absolute;top:1px;right:1px;bottom:1px;width:38px;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.steps button{flex:1;min-height:0;padding:0;border:0;border-radius:0 8px 0 0;display:grid;place-items:center;color:var(--green);touch-action:manipulation}
+.steps button+button{border-top:1px solid var(--line);border-radius:0 0 8px 0}
+.steps button:active{background:var(--mint)}
 fieldset{border:0;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 legend{font-weight:650;padding:0;margin-bottom:2px}
 label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42px;cursor:pointer}
@@ -147,6 +151,7 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 .mk.on b{left:42px;top:-6px;padding:1px 7px;border-radius:10px;background:var(--purple);color:#fff;text-shadow:none}
 .mk .halo{display:none}.mk.on .halo{display:inline}
 @media(max-width:800px){
+  .unit input{min-height:62px}
   header{height:48px;padding:0 14px}
   main{flex-direction:column}
   #mapwrap{flex:0 0 40%}
@@ -242,10 +247,10 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 </div>
 </div>
 <div class="two autoOnly">
-<label><span id="lenlabel">Célhossz úton</span>
-<span class="unit"><input id="len" type="number" inputmode="decimal" min="0.5" max="15" step="0.1" value="2"><em>km</em></span></label>
-<label>Ellenőrzőpontok
-<span class="unit"><input id="cnt" type="number" inputmode="numeric" min="3" max="25" step="1" value="10"><em>pont</em></span></label>
+<div><label for="len" id="lenlabel">Célhossz úton</label>
+<span class="unit"><input id="len" type="number" inputmode="decimal" min="0.5" max="15" step="0.1" value="2"><em>km</em><span class="steps"><button type="button" data-step="1" data-for="len" aria-label="Hossz növelése" title="Hossz növelése"><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5 6 2l4.5 4.5"/></svg></button><button type="button" data-step="-1" data-for="len" aria-label="Hossz csökkentése" title="Hossz csökkentése"><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button></span></span></div>
+<div><label for="cnt">Ellenőrzőpontok</label>
+<span class="unit"><input id="cnt" type="number" inputmode="numeric" min="3" max="25" step="1" value="10"><em>pont</em><span class="steps"><button type="button" data-step="1" data-for="cnt" aria-label="Pontok számának növelése" title="Pontok számának növelése"><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5 6 2l4.5 4.5"/></svg></button><button type="button" data-step="-1" data-for="cnt" aria-label="Pontok számának csökkentése" title="Pontok számának csökkentése"><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button></span></span></div>
 </div>
 <p class="note autoOnly" id="lenhint" hidden>A hossz a területen belüli rész. Az oda- és visszafutás ezen felül jön. Az első és az utolsó pont is beleszámít a pontokba.</p>
 <fieldset class="autoOnly"><legend>Hol lehetnek a pontok?</legend>
@@ -1467,6 +1472,15 @@ async function generate(newSeed){
     status(sg?sg.text:e&&e.user?e.message:'Valami hiba történt: '+(e&&e.message||e)+'. Próbáld újra.',true,0,acts);
   }finally{busy=false;$('make').disabled=$('again').disabled=$('manual').disabled=false}
 }
+// Léptetők: a hossz egész kilométerekre lép (2,5-ről 3-ra vagy 2-re); tizedes érték csak beírva adható meg.
+function stepField(i,d){
+  var v=parseFloat(i.value),lo=Math.ceil(+i.min),hi=+i.max;
+  if(d<0&&v<=lo)return;
+  v=isNaN(v)?lo:d>0?Math.floor(v)+1:Math.ceil(v)-1;i.value=Math.max(lo,Math.min(hi,v));
+}
+document.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){stepField($(b.dataset.for),+b.dataset.step)})});
+['len','cnt'].forEach(function(id){$(id).addEventListener('keydown',function(e){
+  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();stepField(this,e.key==='ArrowUp'?1:-1)})});
 $('make').addEventListener('click',function(){generate(true)});
 // kézi rajzolás: üres pálya a rajtból, rögtön szerkesztő módban
 $('manual').addEventListener('click',async function(){
