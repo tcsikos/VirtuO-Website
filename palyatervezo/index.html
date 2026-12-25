@@ -27,6 +27,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:row-reverse}
 .title{font-size:1.65rem;line-height:1.2;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
 h3{font-size:1.12rem;margin:0}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.head.sub{align-items:center}.hbtns{display:flex;align-items:center;gap:14px}
+#edit{color:var(--green)}#edit[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .head.sub{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 p.note{color:var(--muted);font-size:.86rem;margin:.45rem 0}
 p.note.in{margin:-4px 0 8px 32px}
@@ -139,7 +141,7 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 .leaflet-tooltip.tip{border:0;border-radius:7px;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);padding:6px 13px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .leaflet-tooltip.tip::before{display:none}
 /* pontok a térképen */
-.mk{cursor:grab}
+.mk{cursor:pointer}.editing .mk{cursor:grab}
 .mk svg{display:block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff)}
 .mk b{position:absolute;left:37px;top:-3px;pointer-events:none;color:var(--purple);font:700 14px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 5px #fff}
 .mk.on b{left:42px;top:-6px;padding:1px 7px;border-radius:10px;background:var(--purple);color:#fff;text-shadow:none}
@@ -199,9 +201,9 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 <section id="result" hidden aria-labelledby="ptitle">
 <div class="head"><h2 class="title" id="ptitle"></h2><button type="button" class="link noprint" id="newc">Új pálya</button></div>
 <p id="summary"></p>
-<div class="head sub"><h3>Pontok</h3><button type="button" class="link noprint" id="undo" disabled>Visszavonás</button></div>
+<div class="head sub"><h3>Pontok</h3><span class="hbtns noprint"><button type="button" class="link" id="undo" disabled>Visszavonás</button><button type="button" id="edit" aria-pressed="false">Szerkesztés</button></span></div>
 <ol id="rows"></ol>
-<button type="button" class="add noprint" id="add" aria-pressed="false">+ Pont hozzáadása</button>
+<button type="button" class="add noprint" id="add" aria-pressed="false" hidden>+ Pont hozzáadása</button>
 <details id="genset" class="acc noprint"><summary>Generálási beállítások</summary><div id="formB"></div></details>
 <p class="note noprint">Futáshoz nyomtasd ki a térképet (Letöltés → PDF), és vidd magaddal – futás közben a telefonos térkép nem praktikus.</p>
 </section>
@@ -269,7 +271,7 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 
 <details class="acc noprint" id="help"><summary>Súgó és adatkezelés</summary>
 <p class="note"><strong>A futáshoz nyomtatott térkép kell.</strong> Letöltés → Térkép (PDF), majd nyomtatás.</p>
-<p class="note"><strong>Szerkesztés:</strong> a pontokat a térképen húzással teheted arrébb. A sorrendhez húzd a listában a pont számát fel vagy le. Egy sorra koppintva a pont kódja is átírható, és a pont törölhető.</p>
+<p class="note"><strong>Szerkesztés:</strong> nyomd meg a pontlista fölött a Szerkesztés gombot. Ezután a pontokat a térképen húzással teheted arrébb. A sorrendhez húzd a listában a pont számát fel vagy le. Egy sorra koppintva a pont kódja is átírható, és a pont törölhető. A végén nyomd meg a Kész gombot, így véletlenül nem mozdul el semmi.</p>
 <p class="note"><strong>Gépről telefonra:</strong> Letöltés → Küldés telefonra. A megjelenő QR-kódot olvasd be a telefon kamerájával. A pálya magában a kódban van, a weboldal szervere nem kapja meg.</p>
 <p class="note"><strong>Telefonon:</strong> Letöltés → Megnyitás a VirtuO-ban (VirtuO 1.0 (9)-től). Ha nem nyílik meg, frissítsd az appot, vagy töltsd le a pályafájlt (.xml), és a VirtuO-ban: Pályák → + → Fájl import.</p>
 <p class="note">A környék útjait az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék kell, nem a pontos rajt. A település nevéhez az OpenStreetMap Nominatim szolgáltatása a rajt kb. 1 km-re kerekített helyét kapja meg (ha a rajt a területen kívül van, akkor az első pontét). A Műhold (MapTiler) és a Topo (OpenTopoMap) képeit csak akkor töltjük le, ha arra váltasz; ilyenkor a szolgáltató látja, melyik környéket nézed. A nyomtatható PDF mindig az Alap térképpel készül. Mást nem küldünk el.</p>
@@ -1124,12 +1126,20 @@ function same(a,b){return dist(a,b)<5}
 function clearCourse(){
   var had=!!current;
   if(had)stash={c:current,hist:hist,area:lastArea.area,areaName:lastArea.areaName,outMode:lastArea.outMode,fixFirst:lastArea.fixFirst,fixLast:lastArea.fixLast};
-  courseLayer.clearLayers();current=null;hist=[];adding=false;sel=null;
+  courseLayer.clearLayers();current=null;hist=[];adding=false;editing=false;editUI();sel=null;
   if(startMarker)startMarker.addTo(map);
   if(had&&areaLayer)drawArea();
   view();updBar();
 }
 var lastArea={area:null,areaName:''}; // a kész pályához tartozó terület (a visszahozáshoz)
+// Szerkesztő mód: enélkül a pálya csak nézhető (se húzás, se átrendezés, se törlés).
+var editing=false;
+function editUI(){$('edit').setAttribute('aria-pressed',String(editing));$('edit').textContent=editing?'Kész':'Szerkesztés';$('add').hidden=!editing;map.getContainer().classList.toggle('editing',editing)}
+$('edit').addEventListener('click',function(){
+  if(!current)return;editing=!editing;editUI();
+  if(!editing){if(!drawing)picking=null;sel=null}
+  setAdding(false);status(editing?'Most húzhatod a pontokat a térképen és a listában. A végén: Kész.':'');
+});
 function setAdding(on){adding=!!on&&!!current;if(adding){picking=null;sel=null}$('add').setAttribute('aria-pressed',String(adding));$('add').textContent=adding?'Kész a hozzáadás':'+ Pont hozzáadása';outUI();updBar();refresh()}
 $('add').addEventListener('click',function(){setAdding(!adding)});
 function freeCode(ctrls){var u=new Set(ctrls.map(function(c){return c.code})),k=31;while(u.has(String(k)))k++;return String(k)}
@@ -1245,8 +1255,8 @@ function mkIcon(shape,on,label){return L.divIcon({className:'mk'+(on?' on':''),i
 function triIcon(deg,on){return mkIcon('<polygon points="0,-14 12.1,7 -12.1,7" transform="rotate('+deg+')"/>',on)}
 function finIcon(on){return mkIcon('<circle r="14"/><circle r="9"/>',on)}
 function handle(p,icon,kind,i,label,z){
-  var m=L.marker(p,{icon:icon,draggable:true,keyboard:false,title:label,zIndexOffset:z}).addTo(courseLayer),key=kind==='c'?i:kind;
-  m.on('dragend',function(){var q=m.getLatLng();moveTo(kind,i,[q.lat,q.lng])});
+  var m=L.marker(p,{icon:icon,draggable:editing,keyboard:false,title:label,zIndexOffset:z}).addTo(courseLayer),key=kind==='c'?i:kind;
+  if(editing)m.on('dragend',function(){var q=m.getLatLng();moveTo(kind,i,[q.lat,q.lng])});
   m.on('click',function(){if(picking||drawing)return;select(sel===key?null:key,true)});
 }
 function drawCourse(){
@@ -1280,13 +1290,13 @@ function fillResult(){
   var c=current,ol=$('rows'),n=c.ctrls.length,cum=0;ol.innerHTML='';
   function row(key,icon,name,code,leg){
     var li=document.createElement('li'),on=sel===key,h=document.createElement('button');if(on)li.className='sel';
-    h.type='button';h.className='rh'+(typeof key==='number'?' dg':'');h.setAttribute('aria-expanded',String(on));
-    h.innerHTML='<span class="no"'+(typeof key==='number'?' title="Húzd fel vagy le az átrendezéshez"':'')+'>'+icon+'</span><span class="what">'+esc(name.charAt(0).toUpperCase()+name.slice(1))+'</span>'+
-      (code?'<span class="cd">'+esc(code)+'</span>':'')+(leg===null?'':'<span class="lg">'+leg+' m</span>')+'<i class="chev"></i>';
+    h.type='button';h.className='rh'+(editing&&typeof key==='number'?' dg':'');h.setAttribute(editing?'aria-expanded':'aria-pressed',String(on));
+    h.innerHTML='<span class="no"'+(editing&&typeof key==='number'?' title="Húzd fel vagy le az átrendezéshez"':'')+'>'+icon+'</span><span class="what">'+esc(name.charAt(0).toUpperCase()+name.slice(1))+'</span>'+
+      (code?'<span class="cd">'+esc(code)+'</span>':'')+(leg===null?'':'<span class="lg">'+leg+' m</span>')+(editing?'<i class="chev"></i>':'');
     h.onclick=function(){if(h.dataset.moved)return;select(on?null:key)};
     li.appendChild(h);ol.appendChild(li);
-    if(typeof key==='number')dragRow(h,li,key);
-    if(on)li.appendChild(detail(key));
+    if(editing&&typeof key==='number')dragRow(h,li,key);
+    if(editing&&on)li.appendChild(detail(key));
   }
   function detail(key){
     var d=document.createElement('div');d.className='det';
@@ -1353,7 +1363,7 @@ var uid=0;
 function showCourse(c){
   var old=current?hist.concat([current]).slice(-50):[];
   c.title=area&&areaName?areaName:c.place;if(area&&areaName)c.place=areaName;
-  lastArea={area:area,areaName:areaName,outMode:outMode,fixFirst:fixFirst,fixLast:fixLast};stash=null;adding=false;sel=null;$('add').setAttribute('aria-pressed','false');$('add').textContent='+ Pont hozzáadása';
+  lastArea={area:area,areaName:areaName,outMode:outMode,fixFirst:fixFirst,fixLast:fixLast};stash=null;adding=false;editing=false;editUI();sel=null;$('add').setAttribute('aria-pressed','false');$('add').textContent='+ Pont hozzáadása';
   c.uid=++uid;c.ver=nextVer(c.place);c.known=c.known||{};
   if(c.legs){var s=seqOf(c);c.legs.forEach(function(l,i){c.known[legKey(s[i],s[i+1])]=l})}
   measure(c,cache);hist=old;current=c;
@@ -1469,7 +1479,7 @@ $('manual').addEventListener('click',async function(){
     var place=data&&data.place||await getPlace(+start[0].toFixed(2),+start[1].toFixed(2));if(data)data.place=place;
     var w=data&&nearestOnWays(data,start);
     showCourse({S:start,F:start,ctrls:[],streetName:w&&w.d<60?w.name:'',out:false,inner:0,place:place||'VirtuO',cr:0,back:0,edited:false});
-    drawArea();setAdding(true);$('scroll').scrollTop=0;if(map.getZoom()<14)map.setView(start,15);
+    drawArea();editing=true;editUI();setAdding(true);$('scroll').scrollTop=0;if(map.getZoom()<14)map.setView(start,15);
     status(data?'':'A térképadat most nem tölthető le, ezért a hosszakat légvonalban mérem.',!data);
   }finally{busy=false;$('make').disabled=$('manual').disabled=false}
 });
