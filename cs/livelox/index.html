@@ -113,7 +113,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -131,13 +134,7 @@
   .lx-note { color: var(--muted); font-size: 15px; margin: 8px 0; }
   .lx-map { text-align: left; margin: 28px 0 8px; }
   .lx-get { margin: 32px 0 12px; font-weight: 600; }
-  .badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .store { display: inline-flex; align-items: center; gap: 12px; background: #000; color: #fff; border: 1px solid #8A8A8A; border-radius: 12px; padding: 9px 20px 9px 16px; text-decoration: none; min-height: 52px; text-align: left; }
-  .store:hover { background: #1c1c1c; }
-  .store svg { flex: none; }
-  .store .t { display: flex; flex-direction: column; line-height: 1.15; }
-  .store small { font-size: 12px; color: #D0D0D0; }
-  .store strong { font-size: 18px; font-weight: 600; }
+  .badges { justify-content: center; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -200,8 +197,8 @@
 
 <p class="lx-get">Ještě nemáš VirtuO?</p>
 <div class="badges">
-  <a class="store" href="/cs/beta.html"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg><span class="t"><small>iPhone + Apple Watch</small><strong>Staň se testerem</strong></span></a>
-  <a class="store" href="/cs/beta.html"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10.5 18.5h3M9.5 6h5"/></svg><span class="t"><small>Android</small><strong>Staň se testerem</strong></span></a>
+  <a class="badge" href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener"><img src="../../assets/partners/app-store.svg" width="144" height="48" alt="Download on the App Store"></a>
+  <a class="badge" href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener"><img src="../../assets/partners/google-play.png" width="564" height="168" alt="Get it on Google Play"></a>
 </div>
 </div>
 </main>

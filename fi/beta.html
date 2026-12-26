@@ -5,8 +5,8 @@
 <script>document.documentElement.className='js'</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liity VirtuO-testaajaksi – maksuton beta</title>
-<meta name="description" content="VirtuO on maksuttomassa betatestauksessa. Ilmoittaudu iPhonelle, Apple Watchille tai Androidille, niin lähetämme sinulle latauslinkin.">
+<title>VirtuO:n betatestaus on päättynyt</title>
+<meta name="description" content="Ilmoittautuminen on suljettu. VirtuO on nyt saatavilla sovelluskaupoista.">
 <link rel="canonical" href="https://virtuo.run/fi/beta.html">
 <link rel="alternate" hreflang="en" href="https://virtuo.run/beta.html">
 <link rel="alternate" hreflang="hu" href="https://virtuo.run/hu/beta.html">
@@ -23,8 +23,8 @@
 <link rel="apple-touch-icon" href="../assets/icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuO">
-<meta property="og:title" content="Liity VirtuO-testaajaksi – maksuton beta">
-<meta property="og:description" content="VirtuO on maksuttomassa betatestauksessa. Ilmoittaudu iPhonelle, Apple Watchille tai Androidille, niin lähetämme sinulle latauslinkin.">
+<meta property="og:title" content="VirtuO:n betatestaus on päättynyt">
+<meta property="og:description" content="Ilmoittautuminen on suljettu. VirtuO on nyt saatavilla sovelluskaupoista.">
 <meta property="og:url" content="https://virtuo.run/fi/beta.html">
 <meta property="og:locale" content="fi_FI">
 <meta property="og:image" content="https://virtuo.run/assets/og-image.jpg">
@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -136,7 +139,7 @@
       <a href="index.html#livelox">Livelox</a>
       <a class="hide-m" href="index.html#pro">Ilmainen ja Pro</a>
       <a href="faq.html">UKK</a>
-      <a class="cta" href="beta.html">Liity betaan</a>
+      <a class="cta" href="index.html#get">Lataa</a>
     </div>
     <div class="lp" id="lp">
       <button class="lp-btn" id="lp-btn" type="button" aria-expanded="false" aria-controls="lp-list" aria-label="Kieli: Suomi (FI)">
@@ -172,19 +175,15 @@
 
 <main class="page wrap">
 <div class="doc">
-<h1>Liity VirtuO-testaajaksi</h1>
-<p class="sub">VirtuO on nyt maksuttomassa betatestauksessa. Ilmoittaudu, niin lähetämme sinulle latauslinkin.</p>
-<p class="perk"><strong>Kiitokseksi testaajat saavat VirtuO Pro -version ilmaiseksi</strong>, kun se julkaistaan.</p>
-
-<h2 id="ios">iPhone + Apple Watch</h2>
-<p>Saat TestFlight-linkin. TestFlight on Applen maksuton sovellus betatestaukseen. Asenna TestFlight ja avaa sitten lähettämämme linkki.</p>
-
-<h2 id="android">Android</h2>
-<p>Android-betta toimii suljettuna testinä Google Playssa. Anna meille sen Google-tilin sähköpostiosoite, jota käytät puhelimellasi, niin saat kutsulinkin. Vinkki: jos puhelin ilmoittaa virheestä, hyväksy kutsu tietokoneella selaimessa.</p>
-
-<p class="beta-go"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdxW_7-d0Q5YUDBx4DSfXIiEU9f0G8COOtlFp-UfLZoUG-dyg/viewform" target="_blank" rel="noopener">Ilmoittaudu lomakkeella</a></p>
-
-<p class="meta">Lomake on Google Form. Kysymme puhelimesi tyyppiä, onko sinulla kello, nimeäsi ja sähköpostiosoitettasi, vain jotta voimme lähettää sinulle linkin, pyytää myöhemmin palautetta ja lähettää ilmaisen Pro-koodisi. Säilytämme nämä tiedot koodin lähettämiseen asti, viimeistään 31. joulukuuta 2027, ja poistamme ne sen jälkeen.</p>
+<h1>VirtuO:n betatestaus on päättynyt</h1>
+<p class="sub">Ilmoittautuminen on suljettu. VirtuO on nyt saatavilla sovelluskaupoista.</p>
+<div class="badges">
+  <a class="badge" href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener"><img src="../assets/partners/app-store.svg" width="144" height="48" alt="Download on the App Store"></a>
+  <a class="badge" href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener"><img src="../assets/partners/google-play.png" width="564" height="168" alt="Get it on Google Play"></a>
+  <a class="badge" href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener"><img src="../assets/partners/connect-iq-store.webp" width="556" height="189" alt="VirtuO Garminin Connect IQ Storessa"></a>
+</div>
+<p class="meta">Jos kaupan sivu ei vielä avaudu maassasi, sovellus on siellä vielä tarkastettavana. Kokeile myöhemmin uudelleen.</p>
+<p class="perk"><strong>Oletko jo ilmoittautunut testaajaksi?</strong> Saat ilmaisen VirtuO Pro -koodisi sähköpostitse, kuten lupasimme.</p>
 <p>Juoksuihisi tarvitset tulostetun suunnistuskartan. Sovellus ei näytä karttaa.</p>
 <div class="contact">Kysyttävää? Kirjoita osoitteeseen <a href="mailto:feedback@virtuo.run">feedback@virtuo.run</a>.</div>
 </div>

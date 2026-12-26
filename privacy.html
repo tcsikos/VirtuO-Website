@@ -135,7 +135,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -189,7 +192,7 @@
 <main class="page wrap">
 <div class="doc">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective date: 2026-12-22 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
+<p class="meta">Effective date: 2026-12-26 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
 <p class="sub"><strong>In short:</strong> no account, no ads, no tracking, and we sell no data. Your courses and runs stay on your own device.</p>
 
 <h2>Who is responsible</h2>
@@ -215,7 +218,7 @@
 <li><strong>On the watch:</strong> courses (up to 10), settings and up to 5 runs not yet sent to the phone are stored on the watch. Deleting the app from the watch removes them. Activities saved to Garmin Connect stay there until you delete them in Garmin Connect.</li></ul>
 
 <h2>Map background</h2>
-<p>The map under your courses is downloaded from the internet: from the <a href="https://opentopomap.org/about">OpenTopoMap</a> server or, if that is unavailable, from <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> on Android and from <a href="https://www.apple.com/legal/privacy/">Apple</a> on iPhone. The server that provides the map sees your phone's IP address, the app name and version, and which area you request. We do not send it your name, your courses, your runs or your GPS position. Downloaded map pieces are kept on your phone temporarily so they need not be downloaded again.</p>
+<p>The map under your courses is downloaded from the internet: from the <a href="https://opentopomap.org/about">OpenTopoMap</a> server or, if that is unavailable, from <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> on Android and from <a href="https://www.apple.com/legal/privacy/">Apple</a> on iPhone. The server that provides the map sees your phone's IP address, the app name and version, and which area you request. We do not send it your name, your courses, your runs or your GPS position. Downloaded map pieces are kept on your phone temporarily so they need not be downloaded again. Version 1.0 of the app does not use OpenTopoMap yet, only OpenStreetMap (Android) and Apple (iPhone).</p>
 
 <h2>Livelox</h2>
 <p>Signing in to Livelox is optional. You sign in on Livelox's own page (OAuth), and VirtuO never sees your password. The sign-in token is kept in the device keychain (iPhone) or secure storage (Android Keystore). Only public course data is downloaded. Livelox has its own privacy policy.</p>
@@ -224,7 +227,7 @@
 <p>virtuo.run uses no cookies, analytics, ads or tracking code, and loads no external fonts or scripts. If you pick a language in the language menu, your browser remembers it locally (localStorage); this never reaches us. The site is hosted on GitHub Pages; like any web server, GitHub keeps technical logs (for example IP addresses) for security and operation. See the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>.</p>
 
 <h2>Beta sign-up</h2>
-<p>The optional beta sign-up form on the beta page is a Google Form. Google Forms stores what you type there (phone type, watch, name, e-mail address). We use it only for the beta: to send you the download link, to ask for feedback and to send you your free Pro code. We keep this data until we have sent you the code, at the latest until 31 December 2027, and then delete it.</p>
+<p>Beta sign-up is closed. The optional sign-up form was a Google Form. Google Forms stores what you typed there (phone type, watch, name, e-mail address). We use it only for the beta: to send you the download link, to ask for feedback and to send you your free Pro code. We keep this data until we have sent you the code, at the latest until 31 December 2027, and then delete it.</p>
 
 <h2>Retention and deletion</h2>
 <p>Because the data is on your device, you control it: deleting the app removes all local data. You can end the Livelox sign-in by signing out.</p>

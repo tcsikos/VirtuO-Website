@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -166,7 +169,7 @@
 <main class="page wrap">
 <div class="doc">
 <h1>Politique de confidentialité</h1>
-<p class="meta">Date d'effet : 2026-12-22 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
+<p class="meta">Date d'effet : 2026-12-26 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
 <p class="sub"><strong>En bref :</strong> pas de compte, pas de publicité, pas de suivi, et nous ne vendons aucune donnée. Tes parcours et tes courses restent sur ton propre appareil.</p>
 
 <h2>Qui est responsable ?</h2>
@@ -192,7 +195,7 @@
 <li><strong>Sur la montre :</strong> les parcours (jusqu'à 10), les réglages et jusqu'à 5 courses pas encore envoyées au téléphone sont stockés sur la montre. Supprimer l'application de la montre les efface. Les activités enregistrées dans Garmin Connect y restent jusqu'à ce que tu les supprimes dans Garmin Connect.</li></ul>
 
 <h2>Fond de carte</h2>
-<p>La carte affichée sous tes parcours est téléchargée depuis Internet : depuis le serveur <a href="https://opentopomap.org/about">OpenTopoMap</a> ou, s'il est indisponible, depuis <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> sur Android et <a href="https://www.apple.com/legal/privacy/">Apple</a> sur iPhone. Le serveur de cartes voit l'adresse IP de ton téléphone, le nom et la version de l'app, ainsi que la zone demandée. Nous ne lui envoyons ni ton nom, ni tes parcours, ni tes courses, ni ta position GPS. Les morceaux de carte téléchargés restent temporairement sur ton téléphone pour éviter de les télécharger à nouveau.</p>
+<p>La carte affichée sous tes parcours est téléchargée depuis Internet : depuis le serveur <a href="https://opentopomap.org/about">OpenTopoMap</a> ou, s'il est indisponible, depuis <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> sur Android et <a href="https://www.apple.com/legal/privacy/">Apple</a> sur iPhone. Le serveur de cartes voit l'adresse IP de ton téléphone, le nom et la version de l'app, ainsi que la zone demandée. Nous ne lui envoyons ni ton nom, ni tes parcours, ni tes courses, ni ta position GPS. Les morceaux de carte téléchargés restent temporairement sur ton téléphone pour éviter de les télécharger à nouveau. La version 1.0 de l'app n'utilise pas encore OpenTopoMap, seulement OpenStreetMap (Android) et Apple (iPhone).</p>
 
 <h2>Livelox</h2>
 <p>La connexion à Livelox est facultative. Tu te connectes sur la page de Livelox (OAuth), et VirtuO ne voit jamais ton mot de passe. Le jeton de connexion reçu est conservé dans le trousseau de l'appareil (iPhone) ou dans le stockage sécurisé (Android Keystore). Seules les données publiques des parcours sont téléchargées. Livelox a sa propre politique de confidentialité.</p>
@@ -201,7 +204,7 @@
 <p>virtuo.run n'utilise ni cookies, ni outils de mesure d'audience, ni publicités, ni code de suivi, et ne charge aucune police ou script externe. Si tu choisis une langue dans le menu des langues, ton navigateur la mémorise localement (localStorage) ; cette donnée ne nous parvient jamais. Le site est hébergé sur GitHub Pages ; comme tout serveur web, GitHub conserve des journaux techniques (par exemple des adresses IP) pour la sécurité et le fonctionnement. Voir la <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">déclaration de confidentialité de GitHub</a>.</p>
 
 <h2>Inscription à la bêta</h2>
-<p>Le formulaire d'inscription facultatif à la bêta, sur la page bêta, est un Google Form. Google Forms enregistre ce que tu y saisis (type de téléphone, montre, nom, adresse e-mail). Nous l'utilisons uniquement pour la bêta : t'envoyer le lien de téléchargement, te demander ton avis et t'envoyer ton code Pro gratuit. Nous conservons ces données jusqu'à l'envoi du code, au plus tard jusqu'au 31 décembre 2027, puis nous les supprimons.</p>
+<p>Les inscriptions à la bêta sont closes. Le formulaire d'inscription facultatif était un Google Form. Google Forms enregistre ce que tu y as saisi (type de téléphone, montre, nom, adresse e-mail). Nous l'utilisons uniquement pour la bêta : t'envoyer le lien de téléchargement, te demander ton avis et t'envoyer ton code Pro gratuit. Nous conservons ces données jusqu'à l'envoi du code, au plus tard jusqu'au 31 décembre 2027, puis nous les supprimons.</p>
 
 <h2>Conservation et suppression</h2>
 <p>Comme les données sont sur ton appareil, tu en gardes le contrôle : supprimer l'appli efface toutes les données locales. Tu peux mettre fin à la connexion Livelox en te déconnectant.</p>

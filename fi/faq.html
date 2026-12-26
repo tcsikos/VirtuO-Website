@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Usein kysytyt kysymykset – VirtuO</title>
-<meta name="description" content="Usein kysyttyjä kysymyksiä VirtuO-suunnistussovelluksesta: radan lataaminen, Livelox, painettu kartta, rastileimaus juoksun aikana, Apple Watch ja Android.">
+<meta name="description" content="Usein kysyttyjä kysymyksiä VirtuO-suunnistussovelluksesta: radan lataaminen, Livelox, painettu kartta, rastileimaus juoksun aikana, Apple Watch, Garmin ja Android.">
 <link rel="canonical" href="https://virtuo.run/fi/faq.html">
 <link rel="alternate" hreflang="en" href="https://virtuo.run/faq.html">
 <link rel="alternate" hreflang="hu" href="https://virtuo.run/hu/faq.html">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuO">
 <meta property="og:title" content="Usein kysytyt kysymykset – VirtuO">
-<meta property="og:description" content="Usein kysyttyjä kysymyksiä VirtuO-suunnistussovelluksesta: radan lataaminen, Livelox, painettu kartta, rastileimaus juoksun aikana, Apple Watch ja Android.">
+<meta property="og:description" content="Usein kysyttyjä kysymyksiä VirtuO-suunnistussovelluksesta: radan lataaminen, Livelox, painettu kartta, rastileimaus juoksun aikana, Apple Watch, Garmin ja Android.">
 <meta property="og:url" content="https://virtuo.run/fi/faq.html">
 <meta property="og:locale" content="fi_FI">
 <meta property="og:image" content="https://virtuo.run/assets/og-image.jpg">
@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -179,8 +182,8 @@
 <details id="what"><summary>Mihin VirtuO on tarkoitettu?</summary><p>VirtuO:n avulla voit juosta suunnistusradan ilman rastilippuja: kilpailun jälkeen, kun rastit on jo kerätty pois, tai itse tekemälläsi radalla. Sovellus seuraa GPS-sijaintiasi, ja kun tulet seuraavan rastin säteelle, se värisee, piippaa ja tallentaa väliajan. Näin se korvaa sekä rastiliput että SI-kortin.</p></details>
 <details id="map"><summary>Näyttääkö sovellus suunnistuskartan?</summary><p>Ei. Suunnistamiseen <strong>tarvitset painetun kartan</strong>: tulosta radan kartta ja ota se mukaasi. Sovellus näyttää vain rastit. Radan näkymän taustakartta on vain suuntaa antava, eikä se sovellu suunnistukseen.</p></details>
 <details id="account"><summary>Tarvitsenko tilin tai internetyhteyden?</summary><p>VirtuO-tiliä ei tarvita. Internetiä tarvitaan vain radan lataamiseen Liveloxista. Rastileimaus juoksun aikana toimii ilman internetiä.</p></details>
-<details id="devices"><summary>Millä puhelimilla ja kelloilla se toimii?</summary><p>iPhonella ja Android-puhelimilla se toimii itsenäisesti. Jos sinulla on älykello, joka näyttää puhelimen ilmoitukset ja värisee niistä, se ilmoittaa rastileimauksesta myös siinä. Apple Watchille on lisäksi oma sovellus, jonka kanssa puhelinta ei tarvitse kantaa mukana.</p></details>
-<details id="install"><summary>Miten asennan sovelluksen?</summary><p>Sovellus ilmestyy pian App Storeen ja Google Playhin. Siihen asti on käynnissä beta-testi. Jos haluat kokeilla sitä, kirjoita osoitteeseen <a href="mailto:feedback@virtuo.run">feedback@virtuo.run</a>.</p></details>
+<details id="devices"><summary>Millä puhelimilla ja kelloilla se toimii?</summary><p>iPhonella ja Android-puhelimilla se toimii itsenäisesti. Jos sinulla on älykello, joka näyttää puhelimen ilmoitukset ja värisee niistä, se ilmoittaa rastileimauksesta myös siinä. Apple Watchille ja Garmin-kelloille on lisäksi omat sovellukset, joiden kanssa puhelinta ei tarvitse kantaa mukana.</p></details>
+<details id="install"><summary>Miten asennan sovelluksen?</summary><p>Lataa se <a href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener">App Storesta</a> (iPhone ja Apple Watch) tai <a href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener">Google Playsta</a> (Android). Jos sinulla on Garmin-kello, asenna myös kellosovellus <a href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener">Connect IQ Storesta</a>; radat lähetetään kelloon puhelinsovelluksesta. Jos kaupan sivu ei vielä avaudu maassasi, sovellus on siellä vielä tarkastettavana. Kokeile myöhemmin uudelleen.</p></details>
 
 <h2>Radan lataaminen</h2>
 <details id="import-where"><summary>Mistä tuon radan?</summary><p>VirtuO-puhelinsovelluksessa: avaa <strong>Radat</strong>-välilehti ja napauta oikean yläkulman <strong>+</strong>-painiketta. Valitse sitten <strong>Livelox-tuonti</strong>, <strong>Tiedoston tuonti</strong> (IOF XML, GPX) tai <strong>Koordinaattiluettelo käsin</strong>. Tietokoneella tuonti ei onnistu, vain puhelimen sovelluksessa.</p></details>

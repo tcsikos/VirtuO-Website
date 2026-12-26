@@ -18,7 +18,7 @@
       <a href="index.html#livelox">Livelox</a>
       <a class="hide-m" href="index.html#pro">{{index.pro-title}}</a>
       <a href="faq.html">{{common.faq}}</a>
-      <a class="cta" href="beta.html">{{index.get-the-app}}</a>
+      <a class="cta" href="index.html#get">{{index.download}}</a>
     </div>
     {{>picker.html}}
   </div>
@@ -28,17 +28,13 @@
 <div class="doc">
 <h1>{{beta.title}}</h1>
 <p class="sub">{{beta.sub}}</p>
+<div class="badges">
+  <a class="badge" href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener"><img src="{{$root}}assets/partners/app-store.svg" width="144" height="48" alt="Download on the App Store"></a>
+  <a class="badge" href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener"><img src="{{$root}}assets/partners/google-play.png" width="564" height="168" alt="Get it on Google Play"></a>
+  <a class="badge" href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener"><img src="{{$root}}assets/partners/connect-iq-store.webp" width="556" height="189" alt="{{index.garmin-store-alt|e}}"></a>
+</div>
+<p class="meta">{{common.store-wait}}</p>
 <p class="perk">{{beta.perk}}</p>
-
-<h2 id="ios">{{beta.h-ios}}</h2>
-<p>{{beta.p-ios}}</p>
-
-<h2 id="android">{{beta.h-android}}</h2>
-<p>{{beta.p-android}}</p>
-
-<p class="beta-go"><a class="btn" href="{{beta.form-url}}" target="_blank" rel="noopener">{{beta.button}}</a></p>
-
-<p class="meta">{{beta.note-form}}</p>
 <p>{{beta.note-map}}</p>
 <div class="contact">{{beta.contact}}</div>
 </div>

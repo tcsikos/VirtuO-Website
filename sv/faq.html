@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vanliga frågor – VirtuO</title>
-<meta name="description" content="Vanliga frågor om orienteringsappen VirtuO: läsa in banor, Livelox, den tryckta kartan, stämpling under loppet, Apple Watch och Android.">
+<meta name="description" content="Vanliga frågor om orienteringsappen VirtuO: läsa in banor, Livelox, den tryckta kartan, stämpling under loppet, Apple Watch, Garmin och Android.">
 <link rel="canonical" href="https://virtuo.run/sv/faq.html">
 <link rel="alternate" hreflang="en" href="https://virtuo.run/faq.html">
 <link rel="alternate" hreflang="hu" href="https://virtuo.run/hu/faq.html">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuO">
 <meta property="og:title" content="Vanliga frågor – VirtuO">
-<meta property="og:description" content="Vanliga frågor om orienteringsappen VirtuO: läsa in banor, Livelox, den tryckta kartan, stämpling under loppet, Apple Watch och Android.">
+<meta property="og:description" content="Vanliga frågor om orienteringsappen VirtuO: läsa in banor, Livelox, den tryckta kartan, stämpling under loppet, Apple Watch, Garmin och Android.">
 <meta property="og:url" content="https://virtuo.run/sv/faq.html">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:image" content="https://virtuo.run/assets/og-image.jpg">
@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -179,8 +182,8 @@
 <details id="what"><summary>Vad är VirtuO till för?</summary><p>Med VirtuO kan du springa en orienteringsbana utan skärmar: efter en tävling, när kontrollerna redan har plockats bort, eller på en bana du har gjort själv. Appen följer din GPS-position, och när du kommer inom radien för nästa kontroll vibrerar den, piper och sparar din sträcktid. Så ersätter den både skärmarna och SI-pinnen.</p></details>
 <details id="map"><summary>Visar appen en orienteringskarta?</summary><p>Nej. För att orientera dig <strong>behöver du en tryckt karta</strong>: skriv ut banans karta och ta med dig den. Appen visar bara kontrollerna. Bakgrundskartan i banvyn är enbart informativ och lämpar sig inte för orientering.</p></details>
 <details id="account"><summary>Behöver jag ett konto eller internet?</summary><p>Du behöver inget VirtuO-konto. Internet behövs bara för att ladda ner en bana från Livelox. Stämplingen under loppet fungerar utan internet.</p></details>
-<details id="devices"><summary>På vilka telefoner och klockor fungerar den?</summary><p>Den fungerar på egen hand på iPhone och Android-telefoner. Om du har en smartklocka som visar telefonens aviseringar och vibrerar för dem, signalerar den också där. Det finns dessutom en egen app för Apple Watch, och med den behöver du inte ha med dig telefonen.</p></details>
-<details id="install"><summary>Hur installerar jag appen?</summary><p>Appen kommer snart till App Store och Google Play. Tills dess pågår ett betatest. Om du vill prova den, skriv till <a href="mailto:feedback@virtuo.run">feedback@virtuo.run</a>.</p></details>
+<details id="devices"><summary>På vilka telefoner och klockor fungerar den?</summary><p>Den fungerar på egen hand på iPhone och Android-telefoner. Om du har en smartklocka som visar telefonens aviseringar och vibrerar för dem, signalerar den också där. Det finns dessutom egna appar för Apple Watch och Garmin-klockor, och med dem behöver du inte ha med dig telefonen.</p></details>
+<details id="install"><summary>Hur installerar jag appen?</summary><p>Ladda ner den från <a href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener">App Store</a> (iPhone och Apple Watch) eller <a href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener">Google Play</a> (Android). Har du en Garmin-klocka installerar du även klockappen från <a href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener">Connect IQ Store</a>; banorna skickar du till klockan från telefonappen. Om en butikssida inte går att öppna i ditt land ännu granskas appen fortfarande där. Titta in igen senare.</p></details>
 
 <h2>Läsa in en bana</h2>
 <details id="import-where"><summary>Var importerar jag en bana?</summary><p>I VirtuO-appen i mobilen: öppna fliken <strong>Banor</strong> och tryck på <strong>+</strong> uppe till höger. Välj sedan <strong>Livelox-import</strong>, <strong>Filimport</strong> (IOF XML, GPX) eller <strong>Manuell koordinatlista</strong>. Det går inte att importera på en dator – bara i mobilappen.</p></details>

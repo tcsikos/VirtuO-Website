@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Häufige Fragen – VirtuO</title>
-<meta name="description" content="Häufige Fragen zur VirtuO-Orientierungslauf-App: Bahn laden, Livelox, gedruckte Karte, Stempeln während des Laufs, Apple Watch und Android.">
+<meta name="description" content="Häufige Fragen zur VirtuO-Orientierungslauf-App: Bahn laden, Livelox, gedruckte Karte, Stempeln während des Laufs, Apple Watch, Garmin und Android.">
 <link rel="canonical" href="https://virtuo.run/de/faq.html">
 <link rel="alternate" hreflang="en" href="https://virtuo.run/faq.html">
 <link rel="alternate" hreflang="hu" href="https://virtuo.run/hu/faq.html">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuO">
 <meta property="og:title" content="Häufige Fragen – VirtuO">
-<meta property="og:description" content="Häufige Fragen zur VirtuO-Orientierungslauf-App: Bahn laden, Livelox, gedruckte Karte, Stempeln während des Laufs, Apple Watch und Android.">
+<meta property="og:description" content="Häufige Fragen zur VirtuO-Orientierungslauf-App: Bahn laden, Livelox, gedruckte Karte, Stempeln während des Laufs, Apple Watch, Garmin und Android.">
 <meta property="og:url" content="https://virtuo.run/de/faq.html">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://virtuo.run/assets/og-image.jpg">
@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -179,8 +182,8 @@
 <details id="what"><summary>Wofür ist VirtuO gut?</summary><p>Mit VirtuO kannst du eine Orientierungslauf-Bahn ohne Postenflaggen laufen: nach einem Wettkampf, wenn die Posten schon eingesammelt wurden, oder auf einer selbst erstellten Bahn. Die App verfolgt per GPS, wann du in den Bereich des nächsten Postens kommst. Dann vibriert sie, piept und speichert deine Zwischenzeit. So ersetzt sie Postenflaggen und SI-Card.</p></details>
 <details id="map"><summary>Zeigt die App eine Orientierungskarte?</summary><p>Nein. Zur Orientierung <strong>brauchst du eine gedruckte Karte</strong>: Drucke die Karte der Bahn aus und nimm sie mit. Die App zeigt nur die Posten an. Die Hintergrundkarte in der Bahnansicht dient nur zur Information und ist nicht für Orientierungslauf geeignet.</p></details>
 <details id="account"><summary>Brauche ich ein Konto oder Internet?</summary><p>Ein VirtuO-Konto brauchst du nicht. Internet brauchst du nur, um eine Bahn von Livelox herunterzuladen. Das Stempeln während des Laufs funktioniert auch ohne Internet.</p></details>
-<details id="devices"><summary>Auf welchen Telefonen und Uhren läuft es?</summary><p>Auf dem iPhone und Android-Telefonen funktioniert es für sich allein. Wenn du eine Smartwatch hast, die die Benachrichtigungen des Telefons anzeigt und dafür vibriert, zeigt sie es dort ebenfalls an. Außerdem gibt es eine eigene App für die Apple Watch, mit der du das Telefon nicht mitnehmen musst.</p></details>
-<details id="install"><summary>Wie installiere ich die App?</summary><p>Die App erscheint bald im App Store und bei Google Play. Bis dahin läuft ein Beta-Test. Wenn du sie ausprobieren möchtest, schreib an <a href="mailto:feedback@virtuo.run">feedback@virtuo.run</a>.</p></details>
+<details id="devices"><summary>Auf welchen Telefonen und Uhren läuft es?</summary><p>Auf dem iPhone und Android-Telefonen funktioniert es für sich allein. Wenn du eine Smartwatch hast, die die Benachrichtigungen des Telefons anzeigt und dafür vibriert, zeigt sie es dort ebenfalls an. Außerdem gibt es eigene Apps für die Apple Watch und für Garmin-Uhren, mit denen du das Telefon nicht mitnehmen musst.</p></details>
+<details id="install"><summary>Wie installiere ich die App?</summary><p>Lade sie im <a href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener">App Store</a> (iPhone und Apple Watch) oder bei <a href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener">Google Play</a> (Android) herunter. Für eine Garmin-Uhr installierst du zusätzlich die Uhren-App aus dem <a href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener">Connect IQ Store</a>; die Bahnen sendest du aus der Handy-App an die Uhr. Wenn sich eine Store-Seite in deinem Land noch nicht öffnet, wird die App dort noch geprüft. Schau später noch einmal vorbei.</p></details>
 
 <h2>Bahn laden</h2>
 <details id="import-where"><summary>Wo importiere ich eine Bahn?</summary><p>In der VirtuO-App auf dem Handy: Öffne den Tab <strong>Bahnen</strong> und tippe oben rechts auf <strong>+</strong>. Wähle dann <strong>Livelox-Import</strong>, <strong>Datei-Import</strong> (IOF XML, GPX) oder <strong>Koordinatenliste von Hand</strong>. Am Computer kann man nicht importieren – nur in der App auf dem Handy.</p></details>

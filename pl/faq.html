@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Najczęściej zadawane pytania – VirtuO</title>
-<meta name="description" content="Najczęściej zadawane pytania o aplikacji do orientacji VirtuO: wczytywanie tras, Livelox, mapa papierowa, podbijanie punktów podczas biegu, Apple Watch i Android.">
+<meta name="description" content="Najczęściej zadawane pytania o aplikacji do orientacji VirtuO: wczytywanie tras, Livelox, mapa papierowa, podbijanie punktów podczas biegu, Apple Watch, Garmin i Android.">
 <link rel="canonical" href="https://virtuo.run/pl/faq.html">
 <link rel="alternate" hreflang="en" href="https://virtuo.run/faq.html">
 <link rel="alternate" hreflang="hu" href="https://virtuo.run/hu/faq.html">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuO">
 <meta property="og:title" content="Najczęściej zadawane pytania – VirtuO">
-<meta property="og:description" content="Najczęściej zadawane pytania o aplikacji do orientacji VirtuO: wczytywanie tras, Livelox, mapa papierowa, podbijanie punktów podczas biegu, Apple Watch i Android.">
+<meta property="og:description" content="Najczęściej zadawane pytania o aplikacji do orientacji VirtuO: wczytywanie tras, Livelox, mapa papierowa, podbijanie punktów podczas biegu, Apple Watch, Garmin i Android.">
 <meta property="og:url" content="https://virtuo.run/pl/faq.html">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:image" content="https://virtuo.run/assets/og-image.jpg">
@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -179,8 +182,8 @@
 <details id="what"><summary>Do czego służy VirtuO?</summary><p>Dzięki VirtuO możesz przebiec trasę orientacyjną bez lampionów: po zawodach, gdy punkty zostały już zebrane, albo na trasie, którą sam ułożysz. Aplikacja na podstawie GPS śledzi, kiedy znajdziesz się w zasięgu następnego punktu. Wtedy wibruje, piszczy i zapisuje Twój międzyczas. Zastępuje w ten sposób lampiony i chip SI.</p></details>
 <details id="map"><summary>Czy aplikacja pokazuje mapę do orientacji?</summary><p>Nie. Do orientacji <strong>potrzebna jest mapa papierowa</strong>: wydrukuj mapę trasy i zabierz ją ze sobą. Aplikacja pokazuje tylko punkty. Mapa w tle w widoku trasy ma wyłącznie charakter informacyjny i nie nadaje się do orientacji.</p></details>
 <details id="account"><summary>Czy potrzebne jest konto lub internet?</summary><p>Konto VirtuO nie jest potrzebne. Internet jest potrzebny tylko do pobrania trasy z Livelox. Podbijanie punktów podczas biegu działa bez internetu.</p></details>
-<details id="devices"><summary>Na jakich telefonach i zegarkach działa?</summary><p>Na iPhone i telefonach z Androidem działa samodzielnie. Jeśli masz zegarek smart, który wyświetla powiadomienia z telefonu i wibruje przy nich, sygnalizuje punkt także tam. Jest też osobna aplikacja na Apple Watch, dzięki której nie musisz zabierać telefonu.</p></details>
-<details id="install"><summary>Jak zainstalować aplikację?</summary><p>Aplikacja wkrótce pojawi się w App Store i na Google Play. Do tego czasu trwa test beta. Jeśli chcesz ją wypróbować, napisz na adres <a href="mailto:feedback@virtuo.run">feedback@virtuo.run</a>.</p></details>
+<details id="devices"><summary>Na jakich telefonach i zegarkach działa?</summary><p>Na iPhone i telefonach z Androidem działa samodzielnie. Jeśli masz zegarek smart, który wyświetla powiadomienia z telefonu i wibruje przy nich, sygnalizuje punkt także tam. Są też osobne aplikacje na Apple Watch i zegarki Garmin, dzięki którym nie musisz zabierać telefonu.</p></details>
+<details id="install"><summary>Jak zainstalować aplikację?</summary><p>Pobierz ją z <a href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener">App Store</a> (iPhone i Apple Watch) lub z <a href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener">Google Play</a> (Android). Jeśli masz zegarek Garmin, zainstaluj też aplikację na zegarek z <a href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener">Connect IQ Store</a>; trasy wysyłasz na zegarek z aplikacji w telefonie. Jeśli strona sklepu jeszcze się u ciebie nie otwiera, aplikacja jest tam nadal sprawdzana. Zajrzyj ponownie później.</p></details>
 
 <h2>Wczytywanie trasy</h2>
 <details id="import-where"><summary>Gdzie zaimportować trasę?</summary><p>W aplikacji VirtuO na telefonie: otwórz zakładkę <strong>Trasy</strong> i dotknij przycisku <strong>+</strong> w prawym górnym rogu. Potem wybierz <strong>Import z Livelox</strong>, <strong>Import pliku</strong> (IOF XML, GPX) lub <strong>Ręczna lista współrzędnych</strong>. Na komputerze nie da się importować – tylko w aplikacji na telefonie.</p></details>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Často kladené otázky – VirtuO</title>
-<meta name="description" content="Často kladené otázky o orientační aplikaci VirtuO: načtení trati, Livelox, tištěná mapa, ražení kontrol během běhu, Apple Watch a Android.">
+<meta name="description" content="Často kladené otázky o orientační aplikaci VirtuO: načtení trati, Livelox, tištěná mapa, ražení kontrol během běhu, Apple Watch, Garmin a Android.">
 <link rel="canonical" href="https://virtuo.run/cs/faq.html">
 <link rel="alternate" hreflang="en" href="https://virtuo.run/faq.html">
 <link rel="alternate" hreflang="hu" href="https://virtuo.run/hu/faq.html">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuO">
 <meta property="og:title" content="Často kladené otázky – VirtuO">
-<meta property="og:description" content="Často kladené otázky o orientační aplikaci VirtuO: načtení trati, Livelox, tištěná mapa, ražení kontrol během běhu, Apple Watch a Android.">
+<meta property="og:description" content="Často kladené otázky o orientační aplikaci VirtuO: načtení trati, Livelox, tištěná mapa, ražení kontrol během běhu, Apple Watch, Garmin a Android.">
 <meta property="og:url" content="https://virtuo.run/cs/faq.html">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:image" content="https://virtuo.run/assets/og-image.jpg">
@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -179,8 +182,8 @@
 <details id="what"><summary>K čemu je VirtuO dobré?</summary><p>S VirtuO můžeš běžet orientační trať bez lampionů: po závodě, když už byly kontroly posbírány, nebo na trati, kterou sis sám vytvořil. Aplikace pomocí GPS sleduje, kdy se dostaneš do okruhu další kontroly. Tehdy zavibruje, pípne a uloží tvůj mezičas. Nahrazuje tak lampiony i SI čip.</p></details>
 <details id="map"><summary>Zobrazuje aplikace orientační mapu?</summary><p>Ne. Pro orientaci <strong>potřebuješ tištěnou mapu</strong>: vytiskni mapu trati a vezmi ji s sebou. Aplikace ukazuje jen kontroly. Podkladová mapa v zobrazení trati je pouze orientační a pro orientační běh se nehodí.</p></details>
 <details id="account"><summary>Potřebuji účet nebo internet?</summary><p>Účet VirtuO nepotřebuješ. Internet je potřeba jen ke stažení trati z Livelox. Ražení kontrol během běhu funguje i bez internetu.</p></details>
-<details id="devices"><summary>Na jakých telefonech a hodinkách funguje?</summary><p>Na iPhonu a na Android telefonech funguje samostatně. Pokud máš chytré hodinky, které zobrazují oznámení z telefonu a vibrují u nich, zavibrují i tam. Pro Apple Watch je navíc samostatná aplikace, takže telefon s sebou nemusíš nosit.</p></details>
-<details id="install"><summary>Jak aplikaci nainstaluji?</summary><p>Aplikace brzy vyjde v App Store a na Google Play. Do té doby probíhá beta test. Pokud ji chceš vyzkoušet, napiš na <a href="mailto:feedback@virtuo.run">feedback@virtuo.run</a>.</p></details>
+<details id="devices"><summary>Na jakých telefonech a hodinkách funguje?</summary><p>Na iPhonu a na Android telefonech funguje samostatně. Pokud máš chytré hodinky, které zobrazují oznámení z telefonu a vibrují u nich, zavibrují i tam. Pro Apple Watch a hodinky Garmin jsou navíc samostatné aplikace, takže telefon s sebou nemusíš nosit.</p></details>
+<details id="install"><summary>Jak aplikaci nainstaluji?</summary><p>Stáhni ji z <a href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener">App Store</a> (iPhone a Apple Watch) nebo z <a href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener">Google Play</a> (Android). Pro hodinky Garmin nainstaluj také aplikaci do hodinek z <a href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener">Connect IQ Store</a>; tratě do nich posíláš z aplikace v telefonu. Pokud se stránka obchodu ve tvé zemi ještě neotevře, aplikace se tam stále kontroluje. Zkus to později.</p></details>
 
 <h2>Načtení trati</h2>
 <details id="import-where"><summary>Kde importuji trať?</summary><p>V telefonní aplikaci VirtuO: otevři záložku <strong>Tratě</strong> a klepni na tlačítko <strong>+</strong> vpravo nahoře. Pak vyber <strong>Import z Liveloxu</strong>, <strong>Import souboru</strong> (IOF XML, GPX) nebo <strong>Ruční seznam souřadnic</strong>. Na počítači importovat nejde, jen v aplikaci v telefonu.</p></details>

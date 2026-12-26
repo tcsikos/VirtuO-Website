@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preguntas frecuentes – VirtuO</title>
-<meta name="description" content="Preguntas frecuentes sobre la app de orientación VirtuO: cargar recorridos, Livelox, el mapa impreso, picar controles en carrera, Apple Watch y Android.">
+<meta name="description" content="Preguntas frecuentes sobre la app de orientación VirtuO: cargar recorridos, Livelox, el mapa impreso, picar controles en carrera, Apple Watch, Garmin y Android.">
 <link rel="canonical" href="https://virtuo.run/es/faq.html">
 <link rel="alternate" hreflang="en" href="https://virtuo.run/faq.html">
 <link rel="alternate" hreflang="hu" href="https://virtuo.run/hu/faq.html">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuO">
 <meta property="og:title" content="Preguntas frecuentes – VirtuO">
-<meta property="og:description" content="Preguntas frecuentes sobre la app de orientación VirtuO: cargar recorridos, Livelox, el mapa impreso, picar controles en carrera, Apple Watch y Android.">
+<meta property="og:description" content="Preguntas frecuentes sobre la app de orientación VirtuO: cargar recorridos, Livelox, el mapa impreso, picar controles en carrera, Apple Watch, Garmin y Android.">
 <meta property="og:url" content="https://virtuo.run/es/faq.html">
 <meta property="og:locale" content="es_ES">
 <meta property="og:image" content="https://virtuo.run/assets/og-image.jpg">
@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -179,8 +182,8 @@
 <details id="what"><summary>¿Para qué sirve VirtuO?</summary><p>Con VirtuO puedes correr un recorrido de orientación sin balizas: después de una carrera, cuando ya se han recogido los controles, o en un recorrido que tú mismo has creado. La app sigue tu GPS y, cuando entras en el radio del siguiente control, vibra, pita y registra tu parcial. Así sustituye a las balizas y a la tarjeta SI.</p></details>
 <details id="map"><summary>¿La app muestra un mapa de orientación?</summary><p>No. Para orientarte <strong>necesitas un mapa impreso</strong>: imprime el mapa del recorrido y llévatelo contigo. La app solo marca los controles. El mapa de fondo de la vista del recorrido es solo orientativo y no sirve para orientarse.</p></details>
 <details id="account"><summary>¿Necesito una cuenta o conexión a internet?</summary><p>No necesitas cuenta de VirtuO. Internet solo hace falta para descargar un recorrido de Livelox. Picar los controles durante la carrera funciona sin internet.</p></details>
-<details id="devices"><summary>¿En qué móviles y relojes funciona?</summary><p>En iPhone y en móviles Android funciona por sí sola. Si tienes un smartwatch que muestra las notificaciones del móvil y vibra con ellas, también avisa ahí. Además, hay una app propia para Apple Watch con la que no necesitas llevar el móvil contigo.</p></details>
-<details id="install"><summary>¿Cómo instalo la app?</summary><p>La app llegará pronto a App Store y Google Play. Mientras tanto, hay una prueba beta en marcha. Si quieres probarla, escribe a <a href="mailto:feedback@virtuo.run">feedback@virtuo.run</a>.</p></details>
+<details id="devices"><summary>¿En qué móviles y relojes funciona?</summary><p>En iPhone y en móviles Android funciona por sí sola. Si tienes un smartwatch que muestra las notificaciones del móvil y vibra con ellas, también avisa ahí. Además, hay apps propias para Apple Watch y para relojes Garmin con las que no necesitas llevar el móvil contigo.</p></details>
+<details id="install"><summary>¿Cómo instalo la app?</summary><p>Descárgala en <a href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener">App Store</a> (iPhone y Apple Watch) o en <a href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener">Google Play</a> (Android). Para un reloj Garmin, instala también la app del reloj desde <a href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener">Connect IQ Store</a>; los recorridos se envían al reloj desde la app del móvil. Si la página de una tienda aún no se abre en tu país, la app todavía se está revisando allí. Vuelve a probar más tarde.</p></details>
 
 <h2>Cargar un recorrido</h2>
 <details id="import-where"><summary>¿Dónde importo un recorrido?</summary><p>En la app VirtuO del móvil: abre la pestaña <strong>Recorridos</strong> y toca el botón <strong>+</strong> de arriba a la derecha. Después elige <strong>Importar de Livelox</strong>, <strong>Importar archivo</strong> (IOF XML, GPX) o <strong>Lista manual de coordenadas</strong>. No se puede importar desde un ordenador, solo en la app del móvil.</p></details>

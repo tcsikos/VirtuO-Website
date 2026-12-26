@@ -112,7 +112,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -166,7 +169,7 @@
 <main class="page wrap">
 <div class="doc">
 <h1>Integritetspolicy</h1>
-<p class="meta">Gäller från: 2026-12-22 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
+<p class="meta">Gäller från: 2026-12-26 · VirtuO (iPhone, Apple Watch, Android, Garmin)</p>
 <p class="sub"><strong>Kort sagt:</strong> inget konto, inga annonser, ingen spårning, och vi säljer inga uppgifter. Dina banor och löpningar stannar på din egen enhet.</p>
 
 <h2>Vem är ansvarig?</h2>
@@ -192,7 +195,7 @@
 <li><strong>På klockan:</strong> banor (upp till 10), inställningar och upp till 5 lopp som ännu inte skickats till telefonen lagras på klockan. Om du tar bort appen från klockan försvinner de. Aktiviteter som sparats i Garmin Connect finns kvar där tills du tar bort dem i Garmin Connect.</li></ul>
 
 <h2>Kartbakgrund</h2>
-<p>Kartan under dina banor laddas ner från internet: från servern hos <a href="https://opentopomap.org/about">OpenTopoMap</a> eller, om den inte är tillgänglig, från <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> på Android och från <a href="https://www.apple.com/legal/privacy/">Apple</a> på iPhone. Kartservern ser telefonens IP-adress, appens namn och version och vilket område du begär. Vi skickar inte ditt namn, dina banor, dina lopp eller din GPS-position till den. Nedladdade kartbitar sparas tillfälligt på telefonen så att de inte behöver laddas ner igen.</p>
+<p>Kartan under dina banor laddas ner från internet: från servern hos <a href="https://opentopomap.org/about">OpenTopoMap</a> eller, om den inte är tillgänglig, från <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> på Android och från <a href="https://www.apple.com/legal/privacy/">Apple</a> på iPhone. Kartservern ser telefonens IP-adress, appens namn och version och vilket område du begär. Vi skickar inte ditt namn, dina banor, dina lopp eller din GPS-position till den. Nedladdade kartbitar sparas tillfälligt på telefonen så att de inte behöver laddas ner igen. Version 1.0 av appen använder inte OpenTopoMap ännu, bara OpenStreetMap (Android) och Apple (iPhone).</p>
 
 <h2>Livelox</h2>
 <p>Det är valfritt att logga in på Livelox. Du loggar in på Livelox egen sida (OAuth), och VirtuO ser aldrig ditt lösenord. Inloggningstoken sparas i enhetens nyckelknippa (iPhone) eller i säker lagring (Android Keystore). Endast offentlig bandata laddas ner. Livelox har sin egen integritetspolicy.</p>
@@ -201,7 +204,7 @@
 <p>virtuo.run använder inga cookies, analys, annonser eller spårningskod, och laddar inga externa typsnitt eller skript. Om du väljer ett språk i språkmenyn kommer din webbläsare ihåg det lokalt (localStorage); detta når aldrig oss. Webbplatsen är hostad på GitHub Pages; liksom alla webbservrar för GitHub tekniska loggar (till exempel IP-adresser) för säkerhet och drift. Se <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHubs integritetspolicy</a>.</p>
 
 <h2>Anmälan till betan</h2>
-<p>Det valfria anmälningsformuläret för betan på betasidan är ett Google Formulär. Google Formulär sparar det du skriver in där (telefontyp, klocka, namn, e-postadress). Vi använder det bara för betan: för att skicka nedladdningslänken, be om återkoppling och skicka din gratis Pro-kod. Vi sparar uppgifterna tills vi har skickat koden, senast till 31 december 2027, och raderar dem sedan.</p>
+<p>Anmälan till betan är stängd. Det valfria anmälningsformuläret var ett Google Formulär. Google Formulär sparar det du skrev in där (telefontyp, klocka, namn, e-postadress). Vi använder det bara för betan: för att skicka nedladdningslänken, be om återkoppling och skicka din gratis Pro-kod. Vi sparar uppgifterna tills vi har skickat koden, senast till 31 december 2027, och raderar dem sedan.</p>
 
 <h2>Lagringstid och radering</h2>
 <p>Eftersom uppgifterna finns på din enhet har du kontrollen: om du raderar appen tas alla lokala uppgifter bort. Du kan avsluta Livelox-inloggningen genom att logga ut.</p>

@@ -29,7 +29,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAQ – VirtuO</title>
-<meta name="description" content="Frequently asked questions about the VirtuO orienteering app: loading courses, Livelox, the printed map, punching controls, Apple Watch and Android.">
+<meta name="description" content="Frequently asked questions about the VirtuO orienteering app: loading courses, Livelox, the printed map, punching controls, Apple Watch, Garmin and Android.">
 <link rel="canonical" href="https://virtuo.run/faq.html">
 <link rel="alternate" hreflang="en" href="https://virtuo.run/faq.html">
 <link rel="alternate" hreflang="hu" href="https://virtuo.run/hu/faq.html">
@@ -47,7 +47,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuO">
 <meta property="og:title" content="FAQ – VirtuO">
-<meta property="og:description" content="Frequently asked questions about the VirtuO orienteering app: loading courses, Livelox, the printed map, punching controls, Apple Watch and Android.">
+<meta property="og:description" content="Frequently asked questions about the VirtuO orienteering app: loading courses, Livelox, the printed map, punching controls, Apple Watch, Garmin and Android.">
 <meta property="og:url" content="https://virtuo.run/faq.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://virtuo.run/assets/og-image.jpg">
@@ -135,7 +135,10 @@
   .page summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
   .page details p { margin: 0 0 14px; color: var(--muted); }
   .page details[open] summary { margin-bottom: 0; }
-  .beta-go { margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badges + .meta { margin-top: 12px; }
+  .badge { display: inline-block; border-radius: 8px; }
+  .badge img { display: block; height: 48px; width: auto; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #000; font-weight: 700; font-size: 18px; text-decoration: none; }
   .btn:hover { filter: brightness(1.08); }
   .page h2[id] { scroll-margin-top: 16px; }
@@ -202,8 +205,8 @@
 <details id="what"><summary>What is VirtuO for?</summary><p>With VirtuO you can run an orienteering course without flags: after a race, when the controls have been collected, or a course you made yourself. The app watches your GPS position, and when you get within range of the next control it vibrates, beeps and records your split. It replaces both the flags and the SI card.</p></details>
 <details id="map"><summary>Does the app show an orienteering map?</summary><p>No. You <strong>need a printed map</strong> to navigate: print the course map and take it with you. The app only signals the controls. The background map in the course view is for reference only and is not suitable for orienteering.</p></details>
 <details id="account"><summary>Do I need an account or an internet connection?</summary><p>You don't need a VirtuO account. Internet is only needed to download a course from Livelox. Punching controls works without internet while you run.</p></details>
-<details id="devices"><summary>Which phones and watches does it work with?</summary><p>It works on its own on iPhone and Android phones. If you have any smartwatch that shows your phone's notifications and vibrates for them, it signals there too. There is also a dedicated Apple Watch app, and with it you don't need to carry your phone.</p></details>
-<details id="install"><summary>How do I install the app?</summary><p>The app is coming soon to the App Store and Google Play. Until then a beta test is running. If you would like to try it, write to <a href="mailto:feedback@virtuo.run">feedback@virtuo.run</a>.</p></details>
+<details id="devices"><summary>Which phones and watches does it work with?</summary><p>It works on its own on iPhone and Android phones. If you have any smartwatch that shows your phone's notifications and vibrates for them, it signals there too. There are also dedicated apps for Apple Watch and Garmin watches, and with them you don't need to carry your phone.</p></details>
+<details id="install"><summary>How do I install the app?</summary><p>Download it from the <a href="https://apps.apple.com/app/id6836767888" target="_blank" rel="noopener">App Store</a> (iPhone and Apple Watch) or from <a href="https://play.google.com/store/apps/details?id=hu.virtuo.app" target="_blank" rel="noopener">Google Play</a> (Android). For a Garmin watch, also install the watch app from the <a href="https://apps.garmin.com/apps/905c2182-7d60-4da9-95bb-5de2e9693061" target="_blank" rel="noopener">Connect IQ Store</a>; you send the courses to it from the phone app. If a store page does not open in your country yet, the store is still reviewing the app there. Please check back later.</p></details>
 
 <h2>Loading a course</h2>
 <details id="import-where"><summary>Where do I import a course?</summary><p>In the VirtuO phone app: open the <strong>Courses</strong> tab and tap the <strong>+</strong> button at the top right. Then choose <strong>Livelox import</strong>, <strong>File import</strong> (IOF XML, GPX) or <strong>Manual coordinate list</strong>. You can't import on a computer – only in the phone app.</p></details>
