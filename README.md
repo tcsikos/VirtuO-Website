@@ -17,6 +17,12 @@ Az app kódja: tcsikos/VirtuO (privát).
 
 A kész HTML fájlokat NE szerkeszd kézzel: a következő build felülírja őket.
 
+## Külső könyvtárak
+
+A pályatervező és a tesztgenerátorok könyvtárai (Leaflet, MapLibre, jsPDF, QR-kód, vector-tile) az `assets/lib/` mappában vannak, verziószámmal.
+Ne tölts be kódot CDN-ről: az adatvédelmi oldal azt ígéri, hogy az oldal nem tölt be külső szkriptet.
+A `vector-tile.js` a `@mapbox/vector-tile` 2.0.3 és a `pbf` 4.0.1 egybecsomagolva (esbuild).
+
 ## Szöveg szerkesztése
 
 1. Nyisd meg a nyelv fájlját az `i18n/` mappában (pl. `i18n/hu.json`), és írd át az értéket a kulcs mellett.

@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>VirtuO pályatervező</title>
 <link rel="icon" href="/assets/icon.png">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/assets/lib/maplibre-gl-4.7.1/maplibre-gl.css">
+<link rel="stylesheet" href="/assets/lib/leaflet-1.9.4/leaflet.css">
 <style>
 :root{color-scheme:light;--green:#205C47;--deep:#143A2D;--mint:#E8F1EC;--purple:#7D3391;--lilac:#F5EAF7;--ink:#17302A;--muted:#5C6F68;--line:#DCE4E0;--soft:#F6F9F7;--err:#B3261E}
 *{box-sizing:border-box}
@@ -347,7 +347,7 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:450;min-height:42
 <p class="note"><strong>Aki megkapja a kódot vagy a linket, látja a rajt pontos helyét.</strong> Ha otthonról indulsz, csak olyannak küldd el, akiben megbízol. Futáshoz nyomtatott térkép is kell.</p>
 <div class="btns"><button type="button" id="sendshare" hidden>Megosztás</button><button type="button" id="sendcopy">Link másolása</button><button type="button" class="primary" id="sendclose">Bezárás</button></div>
 </dialog>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/assets/lib/leaflet-1.9.4/leaflet.js"></script>
 <script>
 (function(){
 'use strict';
@@ -403,9 +403,8 @@ async function loadData(lat,lon,len,areaRad){
   var bufs;
   try{
     if(!libs){
-      var m1=await import('https://cdn.jsdelivr.net/npm/@mapbox/vector-tile@2.0.3/+esm');
-      var m2=await import('https://cdn.jsdelivr.net/npm/pbf@4.0.1/+esm');
-      libs={VectorTile:m1.VectorTile,Pbf:m2.default};
+      var m=await import('/assets/lib/vector-tile-2.0.3/vector-tile.js');
+      libs={VectorTile:m.VectorTile,Pbf:m.Pbf};
     }
     if(!tileTpl)tileTpl=(await fetchT('https://tiles.openfreemap.org/planet',15000,'json')).tiles[0];
     var jobs=[];
@@ -851,8 +850,7 @@ function makeStd(){
     try{
       await loadMapLibre();
       if(!L.maplibreGL)await new Promise(function(ok,bad){var sc=document.createElement('script');
-        sc.src='https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js';
-        sc.integrity='sha384-4CB9Vtol9LN6lGgBCvmPLbUEZwilrqIvPieSRurgAXAB7FVJaLS9n8WyAIA5wjQ+';sc.crossOrigin='anonymous';
+        sc.src='/assets/lib/maplibre-gl-leaflet-0.0.22/leaflet-maplibre-gl.js';
         sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc)});
       var st=await forestStyle();
       st.layers=st.layers.filter(function(l){return l.id!=='vo-track'&&l.id!=='vo-path'}); // képernyőn nincs ösvény-kiemelés, csak a PDF-en
@@ -1565,8 +1563,7 @@ var qrP=null;
 function loadQR(){
   if(window.qrcode)return Promise.resolve();
   if(!qrP)qrP=new Promise(function(ok,bad){var sc=document.createElement('script');
-    sc.src='https://unpkg.com/qrcode-generator@1.4.4/qrcode.js';
-    sc.integrity='sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';sc.crossOrigin='anonymous';
+    sc.src='/assets/lib/qrcode-generator-1.4.4/qrcode.js';
     sc.onload=ok;sc.onerror=function(){qrP=null;bad(new Error('qr'))};document.head.appendChild(sc)});
   return qrP;
 }
@@ -1644,8 +1641,7 @@ var jspdfP=null;
 function loadJsPDF(){
   if(window.jspdf)return Promise.resolve();
   if(!jspdfP)jspdfP=new Promise(function(ok,bad){var sc=document.createElement('script');
-    sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-    sc.integrity='sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk';sc.crossOrigin='anonymous';
+    sc.src='/assets/lib/jspdf-2.5.1/jspdf.umd.min.js';
     sc.onload=ok;sc.onerror=function(){jspdfP=null;bad(new Error('jspdf'))};document.head.appendChild(sc)});
   return jspdfP;
 }
@@ -1654,8 +1650,7 @@ var mlP=null,PDF_K=2; // PDF_K: a vászon felbontás-szorzója (2 = 300 dpi)
 function loadMapLibre(){
   if(window.maplibregl)return Promise.resolve();
   if(!mlP)mlP=new Promise(function(ok,bad){var sc=document.createElement('script');
-    sc.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
-    sc.integrity='sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj';sc.crossOrigin='anonymous';
+    sc.src='/assets/lib/maplibre-gl-4.7.1/maplibre-gl.js';
     sc.onload=ok;sc.onerror=function(){mlP=null;bad(new Error('maplibre'))};document.head.appendChild(sc)});
   return mlP;
 }

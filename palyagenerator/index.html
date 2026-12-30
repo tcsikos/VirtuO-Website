@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>VirtuO tesztpálya-generátor</title>
 <link rel="icon" href="/assets/icon.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/assets/lib/leaflet-1.9.4/leaflet.css">
 <style>
 :root{--green:#17522F;--orange:#FF5A00;--purple:#B8298F;--ink:#14211A;--muted:#5B6B62;--link:#17522F;--bg:#fff;--soft:#F3F7F4;--line:#DDE7E0}
 @media (prefers-color-scheme:dark){:root{--ink:#EAF2EC;--muted:#A9B8AE;--link:#6FD28F;--bg:#0F1712;--soft:#16211A;--line:#26352B}}
@@ -86,12 +86,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </table>
 </section>
 <div class="help noprint">
-<p class="note">A környék utcáit az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék, nem a pontos rajt kell. A település nevéhez az OpenStreetMap Nominatim szolgáltatása megkapja a rajt koordinátáját. Mást nem küldünk el.</p>
+<p class="note">A környék utcáit az <a href="https://openfreemap.org">OpenFreeMap</a> térképcsempéiből töltjük le (adat: © OpenMapTiles, © OpenStreetMap közreműködők); ehhez csak a környék, nem a pontos rajt kell. A település nevéhez az OpenStreetMap Nominatim szolgáltatása a rajt kb. 1 km-re kerekített helyét kapja meg. Mást nem küldünk el.</p>
 <p class="note"><strong>Futáshoz nyomtasd ki a térképet (Térkép letöltése PDF-ben, majd nyomtatás), és vidd magaddal – futás közben a telefonos térkép nem praktikus.</strong></p>
 <p class="note"><strong>Telefonon:</strong> Megnyitás a VirtuO-ban → a VirtuO megnyílik, és felajánlja a pálya importálását (VirtuO 1.0 (9)-től). Vagy: Letöltés (.xml), utána VirtuO → Pályák → + → Fájl import.</p>
 </div>
 </main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/assets/lib/leaflet-1.9.4/leaflet.js"></script>
 <script>
 (function(){
 'use strict';
@@ -185,9 +185,8 @@ async function loadData(lat,lon,len){
   var bufs;
   try{
     if(!libs){
-      var m1=await import('https://cdn.jsdelivr.net/npm/@mapbox/vector-tile@2.0.3/+esm');
-      var m2=await import('https://cdn.jsdelivr.net/npm/pbf@4.0.1/+esm');
-      libs={VectorTile:m1.VectorTile,Pbf:m2.default};
+      var m=await import('/assets/lib/vector-tile-2.0.3/vector-tile.js');
+      libs={VectorTile:m.VectorTile,Pbf:m.Pbf};
     }
     if(!tileTpl)tileTpl=(await fetchT('https://tiles.openfreemap.org/planet',15000,'json')).tiles[0];
     var jobs=[];
@@ -455,7 +454,7 @@ async function generate(newSeed){
     status('Pálya keresése…');
     if(newSeed)seed++;    await new Promise(function(r){setTimeout(r,20)});
     var ctrls=await build(ctx,len,n,seed);
-    if(data.place===undefined)data.place=await getPlace(start[0],start[1]);
+    if(data.place===undefined)data.place=await getPlace(+start[0].toFixed(2),+start[1].toFixed(2));
     var seq=[ctx.S].concat(ctrls.map(function(c){return c.p}),[ctx.F]),legs=[];
     for(var i=0;i<seq.length-1;i++)legs.push(Math.round(dist(seq[i],seq[i+1])));
     current={S:ctx.S,F:ctx.F,ctrls:ctrls,legs:legs,streetName:ctx.streetName,name:courseName(data.place)};
@@ -495,8 +494,7 @@ var jspdfP=null;
 function loadJsPDF(){
   if(window.jspdf)return Promise.resolve();
   if(!jspdfP)jspdfP=new Promise(function(ok,bad){var sc=document.createElement('script');
-    sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-    sc.integrity='sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk';sc.crossOrigin='anonymous';
+    sc.src='/assets/lib/jspdf-2.5.1/jspdf.umd.min.js';
     sc.onload=ok;sc.onerror=function(){jspdfP=null;bad(new Error('jspdf'))};document.head.appendChild(sc)});
   return jspdfP;
 }
@@ -505,8 +503,7 @@ var mlP=null,PDF_K=2; // PDF_K: a vászon felbontás-szorzója (2 = 300 dpi)
 function loadMapLibre(){
   if(window.maplibregl)return Promise.resolve();
   if(!mlP)mlP=new Promise(function(ok,bad){var sc=document.createElement('script');
-    sc.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
-    sc.integrity='sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj';sc.crossOrigin='anonymous';
+    sc.src='/assets/lib/maplibre-gl-4.7.1/maplibre-gl.js';
     sc.onload=ok;sc.onerror=function(){mlP=null;bad(new Error('maplibre'))};document.head.appendChild(sc)});
   return mlP;
 }
