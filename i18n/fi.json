@@ -130,7 +130,7 @@
   "faq.q-data": "Minne tietoni menevät?",
   "faq.a-data": "Radat, juoksut ja sijaintitiedot pysyvät laitteessasi. Ei tiliä, ei mainoksia, ei seurantaa. Lisätietoja <a href=\"privacy.html\">tietosuojaselosteesta</a>.",
   "faq.q-contact": "Löysin virheen tai minulla on idea.",
-  "faq.a-contact": "Kirjoita osoitteeseen <a href=\"mailto:support@virtuo.run\">support@virtuo.run</a>. Beta-testaajana voit lähettää palautetta myös osoitteeseen <a href=\"mailto:feedback@virtuo.run\">feedback@virtuo.run</a>. Kerro myös puhelimesi malli ja järjestelmäversio.",
+  "faq.a-contact": "Kirjoita osoitteeseen <a href=\"mailto:support@virtuo.run\">support@virtuo.run</a>. Kerro myös puhelimesi malli ja järjestelmäversio.",
   "support.faq-link": "Usein kysytyt kysymykset ja vastaukset löydät <a href=\"faq.html\">UKK-sivulta</a>.",
   "index.faq-all": "Kaikki kysymykset →",
   "privacy.garmin-title": "Garmin-kelloapp",

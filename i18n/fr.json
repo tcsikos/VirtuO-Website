@@ -130,7 +130,7 @@
   "faq.q-data": "Où vont mes données ?",
   "faq.a-data": "Les parcours, les courses et les données de localisation restent sur ton appareil. Pas de compte, pas de publicité, pas de suivi. Détails dans la <a href=\"privacy.html\">politique de confidentialité</a>.",
   "faq.q-contact": "J'ai trouvé un bug ou j'ai une idée.",
-  "faq.a-contact": "Écris à <a href=\"mailto:support@virtuo.run\">support@virtuo.run</a>. En tant que bêta-testeur, tu peux aussi envoyer tes retours à <a href=\"mailto:feedback@virtuo.run\">feedback@virtuo.run</a>. Indique le modèle de ton téléphone et la version du système.",
+  "faq.a-contact": "Écris à <a href=\"mailto:support@virtuo.run\">support@virtuo.run</a>. Indique le modèle de ton téléphone et la version du système.",
   "support.faq-link": "Tu trouveras les questions fréquentes et leurs réponses sur la <a href=\"faq.html\">page FAQ</a>.",
   "index.faq-all": "Toutes les questions →",
   "privacy.garmin-title": "Application pour montre Garmin",
